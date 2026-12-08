@@ -4,7 +4,7 @@ import { isPhase, type Phase } from './phases';
 export interface DeepLink {
   phase?: Phase;
   bac?: number;
-  playground?: 'effects';
+  playground?: 'effects' | 'gallery';
   desktop: boolean;
 }
 
@@ -13,7 +13,7 @@ export function parseDeepLink(search: string): DeepLink {
   const params = new URLSearchParams(search);
   const link: DeepLink = { desktop: params.has('desktop') };
   const phase = params.get('phase');
-  if (phase === 'effects') link.playground = 'effects';
+  if (phase === 'effects' || phase === 'gallery') link.playground = phase;
   else if (phase !== null && isPhase(phase)) link.phase = phase;
   const rawBac = params.get('bac')?.trim();
   const bac = rawBac ? Number(rawBac) : NaN;
