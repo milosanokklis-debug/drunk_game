@@ -41,7 +41,8 @@ import './phases';
 import { startEffectsPlayground } from './phases/effects';
 import { startGallery } from './phases/gallery';
 import { createUi } from './ui/ui';
-import { createPlaceholderVoice } from './voice/placeholderVoice';
+import { createAmbience } from './voice/ambience';
+import { createWebAudioVoice } from './voice/webAudioVoice';
 
 const NIGHT = new Color('#070a14');
 
@@ -88,6 +89,16 @@ const bac = createBacEffects({
 });
 bac.setLevel(run.targetBac);
 
+let audioContext: AudioContext | null = null;
+const getAudioContext = () =>
+  (audioContext ??= typeof AudioContext === 'undefined' ? null : new AudioContext());
+const voice = createWebAudioVoice(ui, {
+  fetch: (url) => fetch(url),
+  getContext: getAudioContext,
+  baseUrl: import.meta.env.BASE_URL,
+});
+const ambience = createAmbience(getAudioContext);
+
 const ctx: GameContext = {
   renderer,
   scene,
@@ -95,7 +106,13 @@ const ctx: GameContext = {
   rig,
   input,
   bac,
-  voice: createPlaceholderVoice(ui),
+  voice: {
+    play: (id) => voice.play(id),
+    unlock() {
+      voice.unlock();
+      ambience.startNight();
+    },
+  },
   run,
   ui,
   goTo: (phase) => machine.goTo(phase),

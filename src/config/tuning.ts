@@ -122,3 +122,10 @@ export const STOP_COP_CAR_GAP_M = 7;
 /** Driver eye in car-local metres (origin on the ground at the car centre, forward -z). */
 export const DRIVER_EYE = { x: -0.37, y: 1.15, z: 0.25 } as const;
 export const COP_FLASH_HZ = 2;
+
+export const NIGHT_VOLUME = 0.06;
+export const NIGHT_LOWPASS_HZ = 400;
+export const SIREN_VOLUME = 0.12;
+export const SIREN_LOW_HZ = 650;
+export const SIREN_HIGH_HZ = 1400;
+export const SIREN_PERIOD_S = 3;
