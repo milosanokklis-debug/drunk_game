@@ -27,7 +27,7 @@ docker compose up -d --build
 - `docker compose ps` shows `healthy` once nginx answers.
 - Port 8080 is taken? Run `PORT=8090 docker compose up -d --build` (or put `PORT=8090` in a `.env` file next to
   `docker-compose.yml`; `.env` is git-ignored).
-- Update after a `git pull`: run `docker compose up -d --build` again. Stop: `docker compose down`.
+- Update: run `scripts/deploy.sh` (does `git pull --ff-only` and `docker compose up -d --build`). Stop: `docker compose down`.
 
 ## 3. Point the tunnel at it
 
@@ -46,3 +46,11 @@ opens the game in desktop mode only, without the Enter VR button.
 
 Any browser without a headset, or with `?desktop` added to the URL, plays with mouse and keyboard: click to look
 around (Esc frees the mouse), A/D or the arrow keys steer, Space brakes, click buttons to select.
+
+## Troubleshooting
+
+- Port already taken: start with another port, `PORT=8090 scripts/deploy.sh`, and point the tunnel at it.
+- Game not loading: `docker compose logs web`.
+- Health: `docker compose ps` shows `healthy`, `starting` or `unhealthy`; `unhealthy` means nginx does not answer, read the logs.
+- `docker compose` not found: the package name varies (`docker-compose-plugin` or `docker-compose`, see step 1).
+- Public URL shows error 530 or 1033: the tunnel is not running or not connected; the local URL still works.
