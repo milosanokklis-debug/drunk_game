@@ -48,7 +48,7 @@ export function createDesktopInput(camera: PerspectiveCamera, dom: HTMLElement):
   const keys = new Set<string>();
   const mouse = new Vector2();
   let hasMouse = false;
-  let selected = false;
+  let selectRay: Ray | null = null;
   let yaw = 0;
   let pitch = 0;
   const euler = new Euler(0, 0, 0, 'YXZ');
@@ -56,19 +56,31 @@ export function createDesktopInput(camera: PerspectiveCamera, dom: HTMLElement):
   window.addEventListener('keydown', (e) => keys.add(e.code));
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
+  const setMouse = (e: MouseEvent) => {
+    const rect = dom.getBoundingClientRect();
+    mouse.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    hasMouse = true;
+  };
+  const raycaster = new Raycaster();
+  const currentRay = () => {
+    if (document.pointerLockElement === dom) raycaster.setFromCamera(new Vector2(0, 0), camera);
+    else if (hasMouse) raycaster.setFromCamera(mouse, camera);
+    else return null;
+    return raycaster.ray.clone();
+  };
+
   dom.addEventListener('mousemove', (e) => {
     if (document.pointerLockElement === dom) {
       yaw -= e.movementX * MOUSE_SENSITIVITY;
       pitch = Math.min(MAX_PITCH_RAD, Math.max(-MAX_PITCH_RAD, pitch - e.movementY * MOUSE_SENSITIVITY));
       camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0));
     } else {
-      const rect = dom.getBoundingClientRect();
-      mouse.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-      hasMouse = true;
+      setMouse(e);
     }
   });
-  dom.addEventListener('click', () => {
-    selected = true;
+  dom.addEventListener('click', (e) => {
+    if (document.pointerLockElement !== dom) setMouse(e);
+    selectRay = currentRay();
     if (document.pointerLockElement === dom) return;
     Promise.resolve(dom.requestPointerLock()).catch((error: unknown) =>
       console.warn('pointer lock refused; selecting with the mouse cursor', error),
@@ -76,22 +88,16 @@ export function createDesktopInput(camera: PerspectiveCamera, dom: HTMLElement):
   });
 
   const held = (...codes: string[]) => codes.some((c) => keys.has(c));
-  const raycaster = new Raycaster();
 
   return {
     headPose: () => headPoseOf(camera),
     headForward: () => forwardOf(camera),
     steer: () => (held('KeyD', 'ArrowRight') ? 1 : 0) - (held('KeyA', 'ArrowLeft') ? 1 : 0),
     brake: () => (held('Space') ? 1 : 0),
-    pointer() {
-      if (document.pointerLockElement === dom) raycaster.setFromCamera(new Vector2(0, 0), camera);
-      else if (hasMouse) raycaster.setFromCamera(mouse, camera);
-      else return null;
-      return raycaster.ray.clone();
-    },
+    pointer: () => selectRay?.clone() ?? currentRay(),
     consumeSelect() {
-      const was = selected;
-      selected = false;
+      const was = selectRay !== null;
+      selectRay = null;
       return was;
     },
   };
