@@ -25,6 +25,8 @@ export interface GameContext {
   voice: Voice;
   /** Police siren loop; absent where there is no audio. */
   siren?: { start(): void; stop(): void };
+  /** Door slam sound; absent where there is no audio. */
+  doorSlam?(): void;
   run: RunState;
   ui: Ui;
   goTo(phase: Phase): void;

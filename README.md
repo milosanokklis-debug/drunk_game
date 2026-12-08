@@ -20,6 +20,7 @@ Sobriety tests (desktop: mouse-look, click for buttons):
 - `/?desktop&phase=test-one-leg`: 30 s on one leg; sideways head sway and drops over 10 cm cost points.
 - `/?desktop&phase=test-finger`: 30 s following the green glove; score is the share of frames looking within 10° of it.
 - `/?desktop&phase=test-reading`: read the clipboard and click Done; 100 at 10 s or faster, 0 at 40 s or slower.
+- `/?desktop&phase=verdict`: the cop weighs the weighted total (drive 20, one-leg 35, finger 35, reading 10, minus 2 per look-away up to 10); under 60 is arrested (fade to the back seat), otherwise released. Then results with Play again.
 
 All tuning numbers live in `src/config/tuning.ts`.
 

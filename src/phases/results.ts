@@ -2,6 +2,7 @@ import { registerPhase } from '../core/phases';
 import type { Score, TestPhase } from '../core/run';
 import { Button } from '../ui/button';
 import { Panel } from '../ui/panel';
+import { weightedTotal } from './verdictLogic';
 
 const SCORES: Record<'drive' | TestPhase, string> = {
   drive: 'Drive',
@@ -15,17 +16,17 @@ const scoreText = (score: Score | undefined) => (score ? `${Math.round(score.val
 registerPhase('results', {
   enter(ctx) {
     const { run } = ctx;
-    const panel = new Panel(1.4, 1.25, [
-      'Results',
-      `Target BAC: ${run.targetBac.toFixed(2)}${run.reducedEffects ? ' (reduced effects)' : ''}`,
-      `Verdict: ${run.verdict ?? 'not decided'}`,
+    const panel = new Panel(1.4, 1.35, [
+      run.verdict === 'arrested' ? 'ARRESTED' : 'NOT ARRESTED',
+      `BAC: ${run.targetBac.toFixed(2)}${run.reducedEffects ? ' (reduced effects)' : ''}`,
       ...Object.entries(SCORES).map(([key, name]) => `${name}: ${scoreText(run.scores[key as keyof typeof SCORES])}`),
       `Answer: ${run.answer ? `${run.answer.text} (${run.answer.msToPress} ms)` : '—'}`,
       `Look-aways: ${run.lookAways}`,
+      `Total: ${Math.round(weightedTotal(run))}/100`,
     ]);
-    const back = new Button('Back to menu', 0.6, 0.13, () => ctx.goTo('menu'));
-    back.position.set(0, -0.49, 0.01);
-    panel.add(back);
+    const again = new Button('Play again', 0.6, 0.13, () => ctx.goTo('menu'));
+    again.position.set(0, -0.55, 0.01);
+    panel.add(again);
     ctx.ui.show(panel);
   },
   update() {},
