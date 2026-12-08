@@ -11,8 +11,9 @@ sudo usermod -aG docker "$USER"   # log out and back in so the group applies
 docker compose version            # should print a version
 ```
 
-If `docker-compose-plugin` is not in your Debian release, install Docker from Docker's own apt repository
-(<https://docs.docker.com/engine/install/debian/>); it ships the same plugin.
+`docker-compose-plugin` comes from Docker's apt repository (<https://docs.docker.com/engine/install/debian/>).
+With only Debian's own repositories, install `docker-compose` instead (Debian 13 ships Compose v2 under that
+name); `docker compose` works the same either way.
 
 ## 2. Start the game
 
