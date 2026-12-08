@@ -18,9 +18,11 @@ export function nextPhase(phase: Phase): Phase {
   return NEXT[phase];
 }
 
+const IMPLEMENTED = new Set<Phase>(['menu', 'results', 'drive', 'crashed', 'pullover', 'question']);
+
 /** Phases without a real implementation yet. */
 export const PLACEHOLDER_PHASES: readonly Phase[] = PHASES.filter(
-  (p) => p !== 'menu' && p !== 'results' && p !== 'drive' && p !== 'crashed',
+  (p) => !IMPLEMENTED.has(p),
 );
 
 /** Shows the phase name on the rig for PLACEHOLDER_FLASH_MS, then moves to the next phase. */

@@ -13,7 +13,7 @@ export interface RunState {
   reducedEffects: boolean;
   crashed: boolean;
   lookAways: number;
-  answer: string | null;
+  answer: { text: string; msToPress: number } | null;
   scores: Partial<Record<'drive' | TestPhase, Score>>;
   verdict: 'released' | 'arrested' | null;
 }

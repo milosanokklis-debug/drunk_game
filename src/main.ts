@@ -40,6 +40,7 @@ import { createRunState } from './core/run';
 import './phases';
 import { startEffectsPlayground } from './phases/effects';
 import { startGallery } from './phases/gallery';
+import { tickLookAway } from './services/lookAway';
 import { createUi } from './ui/ui';
 import { createAmbience } from './voice/ambience';
 import { createWebAudioVoice } from './voice/webAudioVoice';
@@ -144,6 +145,7 @@ renderer.setAnimationLoop((time) => {
   const dt = Math.min(timer.getDelta(), MAX_FRAME_DT_S);
   machine.update(dt);
   updateGallery?.(dt);
+  tickLookAway(dt, ctx);
   bac.update(dt, input);
   ui.update(input);
   renderer.render(scene, camera);

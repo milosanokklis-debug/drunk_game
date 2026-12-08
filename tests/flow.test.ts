@@ -15,21 +15,21 @@ function setup() {
 }
 
 describe('placeholder flow (step 5)', () => {
-  it('runs from pullover through every placeholder to results', () => {
+  it('runs from test-one-leg through every placeholder to results', () => {
     const { machine, shown } = setup();
-    machine.goTo('pullover');
+    machine.goTo('test-one-leg');
     for (let i = 0; i < 8; i++) machine.update(0.6);
     expect(machine.current).toBe('results');
-    expect(shown).toEqual(['pullover', 'question', 'test-one-leg', 'test-finger', 'test-reading', 'verdict']);
+    expect(shown).toEqual(['test-one-leg', 'test-finger', 'test-reading', 'verdict']);
   });
 
   it('holds each placeholder for the flash time', () => {
     const { machine } = setup();
-    machine.goTo('pullover');
+    machine.goTo('test-one-leg');
     machine.update(PLACEHOLDER_FLASH_MS / 1000 - 0.01);
-    expect(machine.current).toBe('pullover');
+    expect(machine.current).toBe('test-one-leg');
     machine.update(0.02);
-    expect(machine.current).toBe('question');
+    expect(machine.current).toBe('test-finger');
   });
 
   it('orders the phases', () => {
@@ -40,5 +40,7 @@ describe('placeholder flow (step 5)', () => {
     expect(PLACEHOLDER_PHASES).not.toContain('results');
     expect(PLACEHOLDER_PHASES).not.toContain('drive');
     expect(PLACEHOLDER_PHASES).not.toContain('crashed');
+    expect(PLACEHOLDER_PHASES).not.toContain('pullover');
+    expect(PLACEHOLDER_PHASES).not.toContain('question');
   });
 });
