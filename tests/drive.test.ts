@@ -104,3 +104,14 @@ describe('drive phase', () => {
     expect(ctx.siren?.stop).toHaveBeenCalled();
   });
 });
+
+describe('drive crash', () => {
+  it('steering hard off the road crashes: crashed, score 0, goTo crashed', () => {
+    const { ctx, goTo, runUntil } = setup(() => 1);
+    const t = runUntil(DRIVE_COP_S);
+    expect(goTo).toHaveBeenCalledExactlyOnceWith('crashed');
+    expect(t).toBeLessThan(DRIVE_COP_S);
+    expect(ctx.run.crashed).toBe(true);
+    expect(ctx.run.scores.drive).toEqual({ value: 0, detail: 'Crashed' });
+  });
+});
