@@ -76,3 +76,21 @@ export const ROAD_SEGMENTS: readonly { lengthM: number; turnDeg: number }[] = [
   { lengthM: Math.PI * 9, turnDeg: -90 },
   { lengthM: 60, turnDeg: 0 },
 ];
+
+export const FOREST_SEED = 1;
+export const TREE_SPACING_M = 4;
+export const TREE_CLEARANCE_M = 2;
+export const TREE_BAND_M = 22;
+export const TREE_TRUNK_RADIUS_M = 0.3;
+export const TREE_SCALE_MIN = 0.8;
+export const TREE_SCALE_MAX = 1.4;
+export const ROAD_MESH_STEP_M = 2;
+export const ROAD_LINE_DASH_M = 3;
+
+export const COLORS = {
+  asphalt: '#2a2c33',
+  roadLine: '#b8a24a',
+  trunk: '#3b2a1e',
+  leaves: '#1d3a24',
+  leavesTop: '#24482c',
+} as const;
