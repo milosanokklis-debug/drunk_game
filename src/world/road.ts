@@ -42,7 +42,8 @@ function pointOn(seg: Segment, t: number): RoadPoint {
 /** Centreline at `s` metres along the road, clamped to [0, roadLength]. */
 export function roadCenterAt(s: number): RoadPoint {
   const clamped = Math.min(roadLength, Math.max(0, s));
-  const seg = segments.findLast((g) => g.s <= clamped) ?? segments[0]!;
+  let seg = segments[0]!;
+  for (const g of segments) if (g.s <= clamped) seg = g;
   return pointOn(seg, clamped - seg.s);
 }
 
