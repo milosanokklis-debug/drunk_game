@@ -187,3 +187,13 @@ export const FINGER_PATH_H_M = 0.2;
 export const FINGER_PATH_HZ_X = 0.1;
 export const FINGER_PATH_HZ_Y = 0.15;
 export const FINGER_GLOVE_M = 0.08;
+
+/** Reading test: READING_WORDS random words; 100 points at READING_FULL_S or faster, 0 at READING_ZERO_S or slower, linear between. */
+export const READING_WORDS = 40;
+export const READING_WORDS_PER_LINE = 5;
+export const READING_FULL_S = 10;
+export const READING_ZERO_S = 40;
+export const READING_PANEL_W_M = 0.9;
+export const READING_PANEL_H_M = 1;
+export const READING_DONE_W_M = 0.4;
+export const READING_DONE_H_M = 0.11;
