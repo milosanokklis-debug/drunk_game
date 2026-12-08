@@ -16,6 +16,11 @@ npm run preview    # serves dist/ on http://localhost:4173
 Deep links: `?phase=<phase>&bac=<0..0.25>` starts in any phase with a fresh run at that BAC (default 0.08), e.g.
 `/?desktop&phase=results&bac=0.16`.
 
+Sobriety tests (desktop: mouse-look, click for buttons):
+- `/?desktop&phase=test-one-leg`: 30 s on one leg; sideways head sway and drops over 10 cm cost points.
+- `/?desktop&phase=test-finger`: 30 s following the green glove; score is the share of frames looking within 10° of it.
+- `/?desktop&phase=test-reading`: read the clipboard and click Done; 100 at 10 s or faster, 0 at 40 s or slower.
+
 All tuning numbers live in `src/config/tuning.ts`.
 
 Voice lines, recordings and redeploy: see [VOICE.md](VOICE.md).

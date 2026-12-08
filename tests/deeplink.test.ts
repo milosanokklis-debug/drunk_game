@@ -6,6 +6,12 @@ describe('parseDeepLink (step 3)', () => {
     expect(parseDeepLink('?phase=question&bac=0.16')).toEqual({ phase: 'question', bac: 0.16, desktop: false });
   });
 
+  it('reaches each sobriety test in desktop mode', () => {
+    for (const phase of ['test-one-leg', 'test-finger', 'test-reading'] as const) {
+      expect(parseDeepLink(`?desktop&phase=${phase}`)).toEqual({ phase, desktop: true });
+    }
+  });
+
   it('clamps bac into the deep-link range', () => {
     expect(parseDeepLink('?bac=0.9').bac).toBe(0.25);
     expect(parseDeepLink('?bac=-1').bac).toBe(0);
