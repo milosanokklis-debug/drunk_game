@@ -7,7 +7,7 @@ export interface Vec3 {
   z: number;
 }
 
-function angleDeg(a: Vec3, b: Vec3): number {
+export function angleDeg(a: Vec3, b: Vec3): number {
   const dot = a.x * b.x + a.y * b.y + a.z * b.z;
   const norm = Math.hypot(a.x, a.y, a.z) * Math.hypot(b.x, b.y, b.z);
   if (norm === 0) return 0;

@@ -177,3 +177,13 @@ export const ONE_LEG_SWAY_PENALTY_PER_CM = 4;
 export const ONE_LEG_DROP_M = 0.1;
 export const ONE_LEG_DROP_WINDOW_S = 1;
 export const ONE_LEG_DROP_PENALTY = 15;
+
+/** Finger test: the glove traces a Lissajous curve this far in front of the eyes; within FINGER_ON_TARGET_DEG counts as following. */
+export const FINGER_DURATION_S = 30;
+export const FINGER_ON_TARGET_DEG = 10;
+export const FINGER_DISTANCE_M = 0.8;
+export const FINGER_PATH_W_M = 0.35;
+export const FINGER_PATH_H_M = 0.2;
+export const FINGER_PATH_HZ_X = 0.1;
+export const FINGER_PATH_HZ_Y = 0.15;
+export const FINGER_GLOVE_M = 0.08;
