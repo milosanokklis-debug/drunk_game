@@ -1,6 +1,7 @@
 import type { Group, Object3D } from 'three';
 import {
   CRUISE_SPEED_MS,
+  DRIVE_CAR_RADIUS_M,
   DRIVE_COP_GAP_M,
   DRIVE_LANE_M,
   DRIVE_STEER_LATERAL_MS,
@@ -19,8 +20,8 @@ import { createCopCar } from '../world/copCar';
 import { createPlayerCar } from '../world/playerCar';
 import { createRoad, offsetFrom } from '../world/road';
 import { createRoadMesh } from '../world/roadMesh';
-import { createForest } from '../world/trees';
-import { driveScore, driveStage, effectiveBac, speedAfterBraking } from './driveLogic';
+import { createForest, hitsTree } from '../world/trees';
+import { driveScore, driveStage, effectiveBac, isFarOffRoad, speedAfterBraking } from './driveLogic';
 
 function buildWorld() {
   const road = createRoad();
@@ -100,6 +101,11 @@ export const drivePhase: PhaseHandler = {
     moveRig(ctx.rig);
 
     const { x, z } = offsetFrom(w.road.centerAt(car.s), car.lateral);
+    if (hitsTree(x, z, DRIVE_CAR_RADIUS_M, w.colliders) || isFarOffRoad(w.road.distanceTo(x, z))) {
+      ctx.run.crashed = true;
+      ctx.run.scores.drive = { value: driveScore(offLaneS, t, true), detail: 'Crashed' };
+      return ctx.goTo('crashed');
+    }
     if (w.road.isOffRoad(x, z, ROAD_OFF_MARGIN_M)) offLaneS += dt;
 
     if (stage !== 'cruise') {

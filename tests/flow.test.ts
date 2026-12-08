@@ -39,5 +39,6 @@ describe('placeholder flow (step 5)', () => {
     expect(PLACEHOLDER_PHASES).not.toContain('menu');
     expect(PLACEHOLDER_PHASES).not.toContain('results');
     expect(PLACEHOLDER_PHASES).not.toContain('drive');
+    expect(PLACEHOLDER_PHASES).not.toContain('crashed');
   });
 });

@@ -19,7 +19,9 @@ export function nextPhase(phase: Phase): Phase {
 }
 
 /** Phases without a real implementation yet. */
-export const PLACEHOLDER_PHASES: readonly Phase[] = PHASES.filter((p) => p !== 'menu' && p !== 'results' && p !== 'drive');
+export const PLACEHOLDER_PHASES: readonly Phase[] = PHASES.filter(
+  (p) => p !== 'menu' && p !== 'results' && p !== 'drive' && p !== 'crashed',
+);
 
 /** Shows the phase name on the rig for PLACEHOLDER_FLASH_MS, then moves to the next phase. */
 export function placeholderPhase(phase: Phase): PhaseHandler {
