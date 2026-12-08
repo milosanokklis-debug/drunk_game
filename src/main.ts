@@ -115,6 +115,7 @@ const ctx: GameContext = {
     },
   },
   siren: { start: () => ambience.startSiren(), stop: () => ambience.stopSiren() },
+  doorSlam: () => ambience.doorSlam(),
   run,
   ui,
   goTo: (phase) => machine.goTo(phase),

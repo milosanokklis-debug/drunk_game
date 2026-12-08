@@ -205,6 +205,5 @@ export const VERDICT_LOOK_AWAY_PENALTY = 2;
 export const VERDICT_LOOK_AWAY_CAP = 10;
 export const VERDICT_FADE_MS = 800;
 export const VERDICT_HOLD_MS = 1500;
-export const VERDICT_FALLBACK_VOICE_MS = 2500;
 export const DOOR_SLAM_VOLUME = 0.5;
 export const DOOR_SLAM_S = 0.25;

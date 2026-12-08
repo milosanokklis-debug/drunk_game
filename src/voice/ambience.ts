@@ -1,5 +1,5 @@
 import {
-  NIGHT_LOWPASS_HZ, NIGHT_VOLUME, SIREN_HIGH_HZ, SIREN_LOW_HZ, SIREN_PERIOD_S, SIREN_VOLUME,
+  DOOR_SLAM_S, DOOR_SLAM_VOLUME, NIGHT_LOWPASS_HZ, NIGHT_VOLUME, SIREN_HIGH_HZ, SIREN_LOW_HZ, SIREN_PERIOD_S, SIREN_VOLUME,
 } from '../config/tuning';
 
 export interface Ambience {
@@ -7,6 +7,7 @@ export interface Ambience {
   startSiren(): void;
   stopSiren(): void;
   stopAll(): void;
+  doorSlam(): void;
 }
 
 type Stoppable = AudioScheduledSourceNode;
@@ -74,6 +75,19 @@ export function createAmbience(getContext: () => AudioContext | null): Ambience 
       if (ctx && !siren) siren = startSiren(ctx);
     },
     stopSiren,
+    doorSlam() {
+      const ctx = getContext();
+      if (!ctx) return;
+      const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * DOOR_SLAM_S), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const gain = ctx.createGain();
+      gain.gain.value = DOOR_SLAM_VOLUME;
+      noise.connect(gain).connect(ctx.destination);
+      noise.start();
+    },
     stopAll() {
       stopSiren();
       stop(night);
