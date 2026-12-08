@@ -113,6 +113,7 @@ const ctx: GameContext = {
       ambience.startNight();
     },
   },
+  siren: { start: () => ambience.startSiren(), stop: () => ambience.stopSiren() },
   run,
   ui,
   goTo: (phase) => machine.goTo(phase),

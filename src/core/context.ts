@@ -23,6 +23,8 @@ export interface GameContext {
   input: Input;
   bac: BacEffects;
   voice: Voice;
+  /** Police siren loop; absent where there is no audio. */
+  siren?: { start(): void; stop(): void };
   run: RunState;
   ui: Ui;
   goTo(phase: Phase): void;
