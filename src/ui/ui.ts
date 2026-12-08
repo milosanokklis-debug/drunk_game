@@ -1,9 +1,9 @@
 import { Group, Raycaster, type Object3D } from 'three';
-import { EYE_HEIGHT_M, SUBTITLE_Y_M, UI_DISTANCE_M } from '../config/tuning';
+import { EYE_HEIGHT_M, SUBTITLE_DISTANCE_M, SUBTITLE_Y_M, UI_DISTANCE_M } from '../config/tuning';
 import type { Ui } from '../core/context';
 import type { Input } from '../core/input';
 import { Button } from './button';
-import { Panel } from './panel';
+import { CanvasPlane, Panel } from './panel';
 
 /** Menus float in front of the rig; subtitles follow the camera. */
 export function createUi(rig: Group, camera: Object3D): Ui & { update(input: Input): void } {
@@ -12,7 +12,7 @@ export function createUi(rig: Group, camera: Object3D): Ui & { update(input: Inp
   rig.add(holder);
 
   const subtitle = new Panel(1.4, 0.18);
-  subtitle.position.set(0, SUBTITLE_Y_M, -UI_DISTANCE_M);
+  subtitle.position.set(0, SUBTITLE_Y_M, -SUBTITLE_DISTANCE_M);
   subtitle.visible = false;
   camera.add(subtitle);
 
@@ -39,7 +39,7 @@ export function createUi(rig: Group, camera: Object3D): Ui & { update(input: Inp
       for (const child of [...holder.children]) {
         holder.remove(child);
         child.traverse((o) => {
-          if (o instanceof Panel || o instanceof Button) {
+          if (o instanceof CanvasPlane) {
             o.geometry.dispose();
             o.material.map?.dispose();
             o.material.dispose();

@@ -24,7 +24,14 @@ export const RIG_START_Z = 0;
 
 export const UI_DISTANCE_M = 1.6;
 export const UI_PX_PER_M = 400;
-export const SUBTITLE_Y_M = -0.45;
+export const SUBTITLE_Y_M = -0.4;
+/** Closer than UI_DISTANCE_M so subtitles never z-fight with a menu. */
+export const SUBTITLE_DISTANCE_M = 1.3;
+export const CONTROLLER_RAY_M = 3;
+
+export const CAMERA_FOV_DEG = 70;
+export const CAMERA_NEAR_M = 0.05;
+export const GROUND_SIZE_M = 400;
 
 export const FOG_NEAR_M = 10;
 export const FOG_FAR_M = 120;

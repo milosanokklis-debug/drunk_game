@@ -103,8 +103,8 @@ export function createDesktopInput(camera: PerspectiveCamera, dom: HTMLElement):
   };
 }
 
-/** Head pose from the XR camera, controller-ray select, left thumbstick steer, trigger or grip brake. */
-export function createXrInput(renderer: WebGLRenderer): Input {
+/** Head pose from the camera three syncs to the headset under the rig, controller-ray select, left thumbstick steer, trigger or grip brake. */
+export function createXrInput(renderer: WebGLRenderer, camera: PerspectiveCamera): Input {
   const controllers = [renderer.xr.getController(0), renderer.xr.getController(1)];
   let active = controllers[1] ?? controllers[0];
   let selected = false;
@@ -120,11 +120,10 @@ export function createXrInput(renderer: WebGLRenderer): Input {
     return session ? Array.from(session.inputSources) : [];
   };
   const left = () => gamepads().find((s) => s.handedness === 'left')?.gamepad;
-  const xrCamera = () => renderer.xr.getCamera();
 
   return {
-    headPose: () => headPoseOf(xrCamera()),
-    headForward: () => forwardOf(xrCamera()),
+    headPose: () => headPoseOf(camera),
+    headForward: () => forwardOf(camera),
     steer() {
       const x = left()?.axes[2] ?? 0;
       return Math.abs(x) < XR_STICK_DEADZONE ? 0 : x;
@@ -154,7 +153,7 @@ export function createXrInput(renderer: WebGLRenderer): Input {
 /** Uses the XR input while an immersive session runs, the desktop input otherwise. */
 export function createInput(renderer: WebGLRenderer, camera: PerspectiveCamera): Input {
   const desktop = createDesktopInput(camera, renderer.domElement);
-  const xr = createXrInput(renderer);
+  const xr = createXrInput(renderer, camera);
   const pick = () => (renderer.xr.isPresenting ? xr : desktop);
   return {
     headPose: () => pick().headPose(),

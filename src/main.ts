@@ -17,12 +17,16 @@ import {
 } from 'three';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import {
+  CAMERA_FOV_DEG,
+  CAMERA_NEAR_M,
   COMFORT_SCALE_FULL,
   COMFORT_SCALE_REDUCED,
+  CONTROLLER_RAY_M,
   DEFAULT_BAC,
   EYE_HEIGHT_M,
   FOG_FAR_M,
   FOG_NEAR_M,
+  GROUND_SIZE_M,
   MAX_FRAME_DT_S,
   RIG_START_Z,
 } from './config/tuning';
@@ -50,19 +54,19 @@ scene.fog = new Fog(NIGHT, FOG_NEAR_M, FOG_FAR_M);
 scene.add(new HemisphereLight('#7a8cc2', '#141018', 0.8));
 
 const worldRoot = new Group();
-const ground = new Mesh(new PlaneGeometry(400, 400), new MeshLambertMaterial({ color: '#15181f' }));
+const ground = new Mesh(new PlaneGeometry(GROUND_SIZE_M, GROUND_SIZE_M), new MeshLambertMaterial({ color: '#15181f' }));
 ground.rotation.x = -Math.PI / 2;
 worldRoot.add(ground);
 scene.add(worldRoot);
 
 const rig = new Group();
 rig.position.z = RIG_START_Z;
-const camera = new PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, FOG_FAR_M * 2);
+const camera = new PerspectiveCamera(CAMERA_FOV_DEG, window.innerWidth / window.innerHeight, CAMERA_NEAR_M, FOG_FAR_M * 2);
 camera.position.y = EYE_HEIGHT_M;
 rig.add(camera);
 scene.add(rig);
 
-const rayGeometry = new BufferGeometry().setFromPoints([new Vector3(), new Vector3(0, 0, -3)]);
+const rayGeometry = new BufferGeometry().setFromPoints([new Vector3(), new Vector3(0, 0, -CONTROLLER_RAY_M)]);
 for (const i of [0, 1]) {
   const controller = renderer.xr.getController(i);
   controller.add(new Line(rayGeometry, new LineBasicMaterial({ color: '#9fb4ff' })));
