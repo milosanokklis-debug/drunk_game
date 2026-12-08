@@ -3,11 +3,12 @@ import { DRIVER_EYE, ROAD_WIDTH_M, STOP_CAR_OFFSET_M, STOP_COP_CAR_GAP_M } from 
 import { createCop } from './cop';
 import { createCopCar } from './copCar';
 import { createPlayerCar } from './playerCar';
-import type { Road } from './road';
+import { offsetFrom, type Road } from './road';
 
 function place(o: Object3D, road: Road, s: number, lateral: number, yaw = 0): void {
   const p = road.centerAt(s);
-  o.position.set(p.x + Math.cos(p.heading) * lateral, 0, p.z - Math.sin(p.heading) * lateral);
+  const { x, z } = offsetFrom(p, lateral);
+  o.position.set(x, 0, z);
   o.rotation.y = p.heading + yaw;
 }
 

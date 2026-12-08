@@ -11,7 +11,7 @@ import {
   TREE_SPACING_M,
   TREE_TRUNK_RADIUS_M,
 } from '../config/tuning';
-import type { Road } from './road';
+import { offsetFrom, type Road } from './road';
 
 export interface TreeCollider {
   x: number;
@@ -60,8 +60,7 @@ export function createForest(road: Road, seed: number): { mesh: InstancedMesh; c
     for (const side of [1, -1]) {
       const p = road.centerAt(s + rand() * TREE_SPACING_M);
       const offset = side * (half + TREE_CLEARANCE_M + rand() * TREE_BAND_M);
-      const x = p.x + Math.cos(p.heading) * offset;
-      const z = p.z - Math.sin(p.heading) * offset;
+      const { x, z } = offsetFrom(p, offset);
       const scale = TREE_SCALE_MIN + rand() * (TREE_SCALE_MAX - TREE_SCALE_MIN);
       const rotation = rand() * Math.PI;
       if (Math.abs(x) > limit || Math.abs(z) > limit || road.distanceTo(x, z) < half + TREE_CLEARANCE_M) continue;

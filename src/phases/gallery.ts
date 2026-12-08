@@ -7,7 +7,7 @@ import { createBackSeat } from '../world/backSeat';
 import { createCop } from '../world/cop';
 import { createCopCar } from '../world/copCar';
 import { createPlayerCar } from '../world/playerCar';
-import { createRoad } from '../world/road';
+import { createRoad, offsetFrom } from '../world/road';
 import { createRoadMesh } from '../world/roadMesh';
 import { createStopScene } from '../world/stopScene';
 import { createForest } from '../world/trees';
@@ -40,18 +40,12 @@ export function startGallery(ctx: GameContext): (dt: number) => void {
 
   const start = road.centerAt(0);
   const behindStop = road.centerAt(STOP_S - 18);
-  const lateral = ROAD_WIDTH_M / 2 - 1;
+  const stopView = offsetFrom(behindStop, ROAD_WIDTH_M / 2 - 1);
   const seated = DRIVER_EYE.y - EYE_HEIGHT_M;
   const front = (i: number, label: string): View => ({ label, x: slot(i), y: 0, z: SHOWROOM.z + SHOWROOM.viewDistance, yaw: 0 });
   const views: View[] = [
     { label: 'Road and forest', x: start.x, y: 0, z: start.z, yaw: start.heading },
-    {
-      label: 'Roadside stop',
-      x: behindStop.x + Math.cos(behindStop.heading) * lateral,
-      y: 0,
-      z: behindStop.z - Math.sin(behindStop.heading) * lateral,
-      yaw: behindStop.heading,
-    },
+    { label: 'Roadside stop', ...stopView, y: 0, yaw: behindStop.heading },
     front(0, 'Player car'),
     { label: 'Cockpit', x: slot(0) + DRIVER_EYE.x, y: seated, z: SHOWROOM.z + DRIVER_EYE.z, yaw: 0 },
     front(1, 'Cop car'),

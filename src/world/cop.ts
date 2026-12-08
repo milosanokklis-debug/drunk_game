@@ -14,6 +14,8 @@ export interface CopNodes {
   page: Mesh<PlaneGeometry, MeshBasicMaterial>;
 }
 
+const pageGeometry = new PlaneGeometry(0.21, 0.28);
+
 function arm(x: number): Group {
   const pivot = new Group();
   pivot.position.set(x, 1.48, 0);
@@ -49,7 +51,7 @@ export function createCop(): { group: Group; nodes: CopNodes } {
   const clipboard = new Group();
   clipboard.position.set(0, -0.7, -0.12);
   clipboard.rotation.x = -0.7;
-  const page = new Mesh(new PlaneGeometry(0.21, 0.28), new MeshBasicMaterial({ color: COLORS.page }));
+  const page = new Mesh(pageGeometry, new MeshBasicMaterial({ color: COLORS.page }));
   page.rotation.x = -Math.PI / 2;
   page.position.y = 0.012;
   clipboard.add(block(0.25, 0.02, 0.33, lambert(COLORS.clipboard)), page);

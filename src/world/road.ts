@@ -39,6 +39,11 @@ function pointOn(seg: Segment, t: number): RoadPoint {
   return { x: x + (Math.cos(h) - Math.cos(h0)) / k, z: z + (Math.sin(h0) - Math.sin(h)) / k, heading: h };
 }
 
+/** The point `lateral` metres to the right of `p` (negative: left). */
+export function offsetFrom(p: RoadPoint, lateral: number): { x: number; z: number } {
+  return { x: p.x + Math.cos(p.heading) * lateral, z: p.z - Math.sin(p.heading) * lateral };
+}
+
 /** Centreline at `s` metres along the road, clamped to [0, roadLength]. */
 export function roadCenterAt(s: number): RoadPoint {
   const clamped = Math.min(roadLength, Math.max(0, s));
@@ -50,7 +55,7 @@ export function roadCenterAt(s: number): RoadPoint {
 const sampleCount = Math.ceil(roadLength);
 const samples = Array.from({ length: sampleCount + 1 }, (_, i) => roadCenterAt((roadLength * i) / sampleCount));
 
-/** Distance from (x, z) to the centreline polyline sampled at most 1 m apart (chord error under 1 cm). */
+/** Distance from (x, z) to the centreline polyline sampled at most 1 m apart (chord error under 2 cm). */
 export function distanceToRoad(x: number, z: number): number {
   let best = Infinity;
   for (let i = 1; i < samples.length; i++) {
@@ -64,9 +69,9 @@ export function distanceToRoad(x: number, z: number): number {
   return best;
 }
 
-/** True when (x, z) is further than half the road width plus `margin` from the centreline. */
+/** True when (x, z) is further than half the road width plus `margin` from the centreline, or is not a number. */
 export function isOffRoad(x: number, z: number, margin = 0): boolean {
-  return distanceToRoad(x, z) > ROAD_WIDTH_M / 2 + margin;
+  return !(distanceToRoad(x, z) <= ROAD_WIDTH_M / 2 + margin);
 }
 
 export function createRoad(): Road {
