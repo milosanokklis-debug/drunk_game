@@ -170,3 +170,10 @@ export const QUESTION_DRIFT_M = 0.12;
 export const QUESTION_DRIFT_HZ = 0.35;
 export const QUESTION_JITTER_M = 0.02;
 export const QUESTION_JITTER_HZ = 9;
+
+/** One-leg test: score = 100 - sway (RMS sideways offset, points per cm) - drops (head falls ONE_LEG_DROP_M below its max within the window). */
+export const ONE_LEG_DURATION_S = 30;
+export const ONE_LEG_SWAY_PENALTY_PER_CM = 4;
+export const ONE_LEG_DROP_M = 0.1;
+export const ONE_LEG_DROP_WINDOW_S = 1;
+export const ONE_LEG_DROP_PENALTY = 15;
