@@ -93,4 +93,20 @@ export const COLORS = {
   trunk: '#3b2a1e',
   leaves: '#1d3a24',
   leavesTop: '#24482c',
+  playerPaint: '#6b2230',
+  copPaint: '#121318',
+  copDoor: '#d9dde4',
+  tyre: '#0e0e10',
+  window: '#0b1220',
+  headlight: '#fff3c4',
+  taillight: '#a01818',
+  dash: '#1a1b20',
+  red: '#ff2020',
+  redOff: '#3a0808',
+  blue: '#2050ff',
+  blueOff: '#080c3a',
 } as const;
+
+/** Driver eye in car-local metres (origin on the ground at the car centre, forward -z). */
+export const DRIVER_EYE = { x: -0.37, y: 1.15, z: 0.25 } as const;
+export const COP_FLASH_HZ = 2;
