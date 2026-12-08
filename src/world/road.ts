@@ -47,12 +47,10 @@ export function roadCenterAt(s: number): RoadPoint {
   return pointOn(seg, clamped - seg.s);
 }
 
-const SAMPLE_STEP_M = 1;
-const samples = Array.from({ length: Math.ceil(roadLength / SAMPLE_STEP_M) + 1 }, (_, i) =>
-  roadCenterAt(i * SAMPLE_STEP_M),
-);
+const sampleCount = Math.ceil(roadLength);
+const samples = Array.from({ length: sampleCount + 1 }, (_, i) => roadCenterAt((roadLength * i) / sampleCount));
 
-/** Distance from (x, z) to the centreline polyline sampled every metre (chord error under 1 cm). */
+/** Distance from (x, z) to the centreline polyline sampled at most 1 m apart (chord error under 1 cm). */
 export function distanceToRoad(x: number, z: number): number {
   let best = Infinity;
   for (let i = 1; i < samples.length; i++) {
