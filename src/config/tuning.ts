@@ -54,3 +54,71 @@ export const STEER_LAG_TAU_S = 0.35;
 export const STEER_LAG_MIN_TAU_S = 0.025;
 export const STEER_OVERCORRECTION_GAIN = 0.7;
 export const STEER_SUBSTEP_S = 1 / 120;
+
+export const CRUISE_SPEED_MS = 20;
+export const ROAD_MIN_DRIVE_S = 30;
+export const ROAD_WIDTH_M = 7;
+export const ROAD_OFF_MARGIN_M = 0.5;
+export const ROAD_START = { x: -110, z: 130 } as const;
+/** The route from ROAD_START heading -z; turnDeg > 0 bends left, 0 is straight. The U-turns and the last bend are under 25 m radius. */
+export const ROAD_SEGMENTS: readonly { lengthM: number; turnDeg: number }[] = [
+  { lengthM: 90, turnDeg: 0 },
+  { lengthM: 50, turnDeg: 25 },
+  { lengthM: 50, turnDeg: -25 },
+  { lengthM: 30, turnDeg: 0 },
+  { lengthM: Math.PI * 20, turnDeg: -180 },
+  { lengthM: 60, turnDeg: 0 },
+  { lengthM: 40, turnDeg: 30 },
+  { lengthM: 40, turnDeg: -30 },
+  { lengthM: 40, turnDeg: 0 },
+  { lengthM: Math.PI * 22, turnDeg: 180 },
+  { lengthM: 120, turnDeg: 0 },
+  { lengthM: Math.PI * 9, turnDeg: -90 },
+  { lengthM: 60, turnDeg: 0 },
+];
+
+export const FOREST_SEED = 1;
+export const TREE_SPACING_M = 4;
+export const TREE_CLEARANCE_M = 2;
+export const TREE_BAND_M = 22;
+export const TREE_TRUNK_RADIUS_M = 0.3;
+export const TREE_SCALE_MIN = 0.8;
+export const TREE_SCALE_MAX = 1.4;
+export const ROAD_MESH_STEP_M = 2;
+export const ROAD_LINE_DASH_M = 3;
+
+export const COLORS = {
+  asphalt: '#2a2c33',
+  roadLine: '#b8a24a',
+  trunk: '#3b2a1e',
+  leaves: '#1d3a24',
+  leavesTop: '#24482c',
+  playerPaint: '#6b2230',
+  copPaint: '#121318',
+  copDoor: '#d9dde4',
+  tyre: '#0e0e10',
+  window: '#0b1220',
+  headlight: '#fff3c4',
+  taillight: '#a01818',
+  dash: '#1a1b20',
+  red: '#ff2020',
+  redOff: '#3a0808',
+  blue: '#2050ff',
+  blueOff: '#080c3a',
+  uniform: '#1c2840',
+  skin: '#c89a78',
+  glove: '#2fbf3a',
+  badge: '#d8b545',
+  clipboard: '#7a5634',
+  page: '#f2f0e6',
+  seat: '#25262b',
+  cage: '#8a8f99',
+} as const;
+
+/** Stop scene: car centres this far outside the road edge, cop car this far behind. */
+export const STOP_CAR_OFFSET_M = 0.5;
+export const STOP_COP_CAR_GAP_M = 7;
+
+/** Driver eye in car-local metres (origin on the ground at the car centre, forward -z). */
+export const DRIVER_EYE = { x: -0.37, y: 1.15, z: 0.25 } as const;
+export const COP_FLASH_HZ = 2;

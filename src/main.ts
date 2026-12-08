@@ -39,6 +39,7 @@ import { PhaseMachine } from './core/phases';
 import { createRunState } from './core/run';
 import './phases';
 import { startEffectsPlayground } from './phases/effects';
+import { startGallery } from './phases/gallery';
 import { createUi } from './ui/ui';
 import { createPlaceholderVoice } from './voice/placeholderVoice';
 
@@ -100,8 +101,9 @@ const ctx: GameContext = {
   goTo: (phase) => machine.goTo(phase),
 };
 const machine = new PhaseMachine(ctx);
+const updateGallery = link.playground === 'gallery' ? startGallery(ctx) : null;
 if (link.playground === 'effects') startEffectsPlayground(ctx);
-else machine.goTo(link.phase ?? 'menu');
+else if (!updateGallery) machine.goTo(link.phase ?? 'menu');
 
 const offerVr = async () => {
   if (link.desktop || !(await navigator.xr?.isSessionSupported('immersive-vr'))) return;
@@ -123,6 +125,7 @@ renderer.setAnimationLoop((time) => {
   timer.update(time);
   const dt = Math.min(timer.getDelta(), MAX_FRAME_DT_S);
   machine.update(dt);
+  updateGallery?.(dt);
   bac.update(dt, input);
   ui.update(input);
   renderer.render(scene, camera);
