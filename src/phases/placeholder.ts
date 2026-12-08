@@ -18,7 +18,7 @@ export function nextPhase(phase: Phase): Phase {
   return NEXT[phase];
 }
 
-const IMPLEMENTED = new Set<Phase>(['menu', 'results', 'drive', 'crashed', 'pullover', 'question', 'test-one-leg']);
+const IMPLEMENTED = new Set<Phase>(['menu', 'results', 'drive', 'crashed', 'pullover', 'question', 'test-one-leg', 'test-finger']);
 
 /** Phases without a real implementation yet. */
 export const PLACEHOLDER_PHASES: readonly Phase[] = PHASES.filter(
