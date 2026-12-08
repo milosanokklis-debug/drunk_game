@@ -22,7 +22,6 @@ export const LINE_IDS = [
 
 export type LineId = (typeof LINE_IDS)[number];
 
-/** Subtitle text per line. */
 export const LINE_TEXT: Record<LineId, string> = {
   cop_pull_over: 'Pull over to the side of the road, please.',
   cop_license_intro: "Evening. License and registration. Do you know why I stopped you?",
