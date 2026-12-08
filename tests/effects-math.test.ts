@@ -21,7 +21,7 @@ describe('effect math', () => {
     it(`${name}: zero at intensity 0, never decreases, half at 0.5`, () => {
       expect(fn(0)).toBeCloseTo(0);
       const mags = STEPS.map((i) => Math.abs(fn(i)));
-      mags.forEach((m, k) => k > 0 && expect(m).toBeGreaterThanOrEqual(mags[k - 1]));
+      mags.forEach((m, k) => k > 0 && expect(m).toBeGreaterThanOrEqual(mags[k - 1]!));
       expect(Math.abs(fn(0.5))).toBeCloseTo(Math.abs(fn(1)) / 2);
     });
   }

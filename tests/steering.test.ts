@@ -18,7 +18,7 @@ describe('steerResponse', () => {
 
   it('lag grows with intensity', () => {
     const outs = [0, 0.25, 0.5, 0.75, 1].map((i) => run(1, 0.1, i).out);
-    outs.forEach((o, k) => k > 0 && expect(o).toBeLessThan(outs[k - 1]));
+    outs.forEach((o, k) => k > 0 && expect(o).toBeLessThan(outs[k - 1]!));
   });
 
   it('overshoots past zero when the input is released', () => {

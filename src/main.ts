@@ -30,13 +30,15 @@ import {
   MAX_FRAME_DT_S,
   RIG_START_Z,
 } from './config/tuning';
-import { createPlaceholderBac } from './core/bac';
 import type { GameContext } from './core/context';
 import { parseDeepLink } from './core/deeplink';
 import { createInput } from './core/input';
+import { createBacEffects } from './effects/bacEffects';
+import { addVignette } from './effects/vignette';
 import { PhaseMachine } from './core/phases';
 import { createRunState } from './core/run';
 import './phases';
+import { startEffectsPlayground } from './phases/effects';
 import { createUi } from './ui/ui';
 import { createPlaceholderVoice } from './voice/placeholderVoice';
 
@@ -77,7 +79,12 @@ const link = parseDeepLink(window.location.search);
 const ui = createUi(rig, camera);
 const input = createInput(renderer, camera);
 const run = createRunState(link.bac ?? DEFAULT_BAC, false);
-const bac = createPlaceholderBac(() => (ctx.run.reducedEffects ? COMFORT_SCALE_REDUCED : COMFORT_SCALE_FULL));
+const bac = createBacEffects({
+  scene,
+  worldRoot,
+  vignette: addVignette(camera),
+  comfortScale: () => (ctx.run.reducedEffects ? COMFORT_SCALE_REDUCED : COMFORT_SCALE_FULL),
+});
 bac.setLevel(run.targetBac);
 
 const ctx: GameContext = {
@@ -93,7 +100,8 @@ const ctx: GameContext = {
   goTo: (phase) => machine.goTo(phase),
 };
 const machine = new PhaseMachine(ctx);
-machine.goTo(link.phase ?? 'menu');
+if (link.playground === 'effects') startEffectsPlayground(ctx);
+else machine.goTo(link.phase ?? 'menu');
 
 const offerVr = async () => {
   if (link.desktop || !(await navigator.xr?.isSessionSupported('immersive-vr'))) return;

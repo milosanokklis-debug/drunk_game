@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { Fog, Group, PerspectiveCamera, Scene } from 'three';
+import { FOG_FAR_M, FOG_NEAR_M } from '../src/config/tuning';
 import { createPlaceholderBac, intensityFor } from '../src/core/bac';
+import type { Input } from '../src/core/input';
+import { createBacEffects } from '../src/effects/bacEffects';
 
 describe('intensityFor (step 4)', () => {
   it('scales BAC to 0..1 against the max BAC and the comfort scale', () => {
@@ -19,5 +23,65 @@ describe('placeholder BacEffects (step 4)', () => {
     expect(bac.intensity()).toBeCloseTo(0.5);
     comfort = 0.5;
     expect(bac.intensity()).toBeCloseTo(0.25);
+  });
+});
+
+describe('real BacEffects (step 3)', () => {
+  const setup = (comfort = 1) => {
+    const scene = new Scene();
+    scene.fog = new Fog('#000', FOG_NEAR_M, FOG_FAR_M);
+    const worldRoot = new Group();
+    const vignette = { opacity: 0 };
+    const bac = createBacEffects({ scene, worldRoot, vignette, comfortScale: () => comfort });
+    const camera = new PerspectiveCamera();
+    camera.position.set(0, 1.2, 0);
+    const input = { headPose: () => ({ position: camera.position.clone(), quaternion: camera.quaternion.clone() }) } as Input;
+    const run = (seconds: number) => {
+      for (let t = 0; t < seconds; t += 0.016) {
+        camera.rotation.y = Math.sin(t * 3);
+        camera.updateMatrixWorld();
+        bac.update(0.016, input);
+      }
+    };
+    return { scene, worldRoot, vignette, bac, camera, run };
+  };
+  const angle = (g: Group) => 2 * Math.acos(Math.min(1, Math.abs(g.quaternion.w)));
+
+  it('leaves worldRoot at identity and fog at default at BAC 0', () => {
+    const { scene, worldRoot, vignette, bac, run } = setup();
+    bac.setLevel(0);
+    run(1);
+    expect(worldRoot.position.length()).toBe(0);
+    expect(angle(worldRoot)).toBe(0);
+    expect(scene.fog).toMatchObject({ near: FOG_NEAR_M, far: FOG_FAR_M });
+    expect(vignette.opacity).toBe(0);
+  });
+
+  it('moves worldRoot and tightens fog at BAC 0.2, less when comfort is halved', () => {
+    const full = setup();
+    full.bac.setLevel(0.2);
+    full.run(2);
+    const half = setup(0.5);
+    half.bac.setLevel(0.2);
+    half.run(2);
+    expect(angle(full.worldRoot)).toBeGreaterThan(0);
+    expect(angle(half.worldRoot)).toBeLessThan(angle(full.worldRoot));
+    expect((full.scene.fog as Fog).far).toBeLessThan(FOG_FAR_M);
+    expect(full.vignette.opacity).toBeGreaterThan(half.vignette.opacity);
+  });
+
+  it('rotates about the head: the head point stays put', () => {
+    const { worldRoot, bac, camera, run } = setup();
+    bac.setLevel(0.2);
+    run(2);
+    const p = camera.position.clone().applyMatrix4(worldRoot.matrix.clone().compose(worldRoot.position, worldRoot.quaternion, worldRoot.scale));
+    expect(p.distanceTo(camera.position)).toBeLessThan(1e-6);
+  });
+
+  it('never moves the camera', () => {
+    const { camera, bac, run } = setup();
+    bac.setLevel(0.2);
+    run(1);
+    expect(camera.position.toArray()).toEqual([0, 1.2, 0]);
   });
 });
