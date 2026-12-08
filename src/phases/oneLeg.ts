@@ -1,0 +1,50 @@
+import { Euler } from 'three';
+import { ONE_LEG_DURATION_S } from '../config/tuning';
+import type { PhaseHandler } from '../core/phases';
+import { startLookAway } from '../services/lookAway';
+import { enterStop, leaveStop, placeRig } from '../world/stopWorld';
+import { oneLegScore, type PoseSample } from './oneLegLogic';
+
+let stop: ReturnType<typeof enterStop>;
+let samples: PoseSample[] = [];
+let elapsed = 0;
+let running = false;
+let finished = false;
+const euler = new Euler(0, 0, 0, 'YXZ');
+
+/** Stand on one leg for ONE_LEG_DURATION_S after the instruction; the head's sway and drops are scored. */
+export const oneLegPhase: PhaseHandler = {
+  enter(ctx) {
+    samples = [];
+    elapsed = 0;
+    running = false;
+    finished = false;
+    stop = enterStop(ctx);
+    placeRig(ctx, stop.copFront);
+    startLookAway(ctx, stop.copPos);
+    ctx.ui.message('Stand on one leg');
+    ctx.voice
+      .play('cop_one_leg_instr')
+      .catch((error: unknown) => console.warn('cop_one_leg_instr failed to play', error))
+      .then(() => (running = true));
+  },
+  update(dt, ctx) {
+    stop.stop.copCar.setLights(elapsed);
+    if (!running || finished) return;
+    elapsed += dt;
+    const { position, quaternion } = ctx.input.headPose();
+    euler.setFromQuaternion(quaternion);
+    samples.push({ t: elapsed, x: position.x, y: position.y, z: position.z, yaw: euler.y, pitch: euler.x });
+    if (elapsed < ONE_LEG_DURATION_S) return;
+    finished = true;
+    ctx.run.scores['test-one-leg'] = oneLegScore(samples, stop.copFront.yaw);
+    ctx.voice
+      .play('cop_one_leg_done')
+      .catch((error: unknown) => console.warn('cop_one_leg_done failed to play', error))
+      .then(() => ctx.goTo('test-finger'));
+  },
+  exit(ctx) {
+    ctx.ui.clear();
+    leaveStop(ctx);
+  },
+};
