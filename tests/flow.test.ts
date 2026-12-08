@@ -42,5 +42,8 @@ describe('placeholder flow (step 5)', () => {
     expect(PLACEHOLDER_PHASES).not.toContain('crashed');
     expect(PLACEHOLDER_PHASES).not.toContain('pullover');
     expect(PLACEHOLDER_PHASES).not.toContain('question');
+    expect(PLACEHOLDER_PHASES).not.toContain('test-one-leg');
+    expect(PLACEHOLDER_PHASES).not.toContain('test-finger');
+    expect(PLACEHOLDER_PHASES).not.toContain('test-reading');
   });
 });

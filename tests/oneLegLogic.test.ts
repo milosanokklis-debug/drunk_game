@@ -4,7 +4,6 @@ import { oneLegScore, type PoseSample } from '../src/phases/oneLegLogic';
 const YAW = 0.7;
 const RIGHT = { x: Math.cos(YAW), z: -Math.sin(YAW) };
 
-/** 30 s at 60 Hz around (2, 1.6, -3); `lateral(t)` moves along the rig's right axis, `down(t)` lowers the head. */
 function record(lateral: (t: number) => number, down: (t: number) => number = () => 0): PoseSample[] {
   const samples: PoseSample[] = [];
   for (let i = 0; i <= 30 * 60; i++) {

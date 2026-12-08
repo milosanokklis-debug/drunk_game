@@ -16,7 +16,6 @@ export interface PoseSample {
   pitch: number;
 }
 
-/** Counts falls of more than ONE_LEG_DROP_M below the highest head height of the last ONE_LEG_DROP_WINDOW_S. */
 function countDrops(samples: readonly PoseSample[]): number {
   let drops = 0;
   let start = 0;
