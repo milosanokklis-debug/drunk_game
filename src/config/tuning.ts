@@ -105,7 +105,19 @@ export const COLORS = {
   redOff: '#3a0808',
   blue: '#2050ff',
   blueOff: '#080c3a',
+  uniform: '#1c2840',
+  skin: '#c89a78',
+  glove: '#2fbf3a',
+  badge: '#d8b545',
+  clipboard: '#7a5634',
+  page: '#f2f0e6',
+  seat: '#25262b',
+  cage: '#8a8f99',
 } as const;
+
+/** Stop scene: car centres this far outside the road edge, cop car this far behind. */
+export const STOP_CAR_OFFSET_M = 0.5;
+export const STOP_COP_CAR_GAP_M = 7;
 
 /** Driver eye in car-local metres (origin on the ground at the car centre, forward -z). */
 export const DRIVER_EYE = { x: -0.37, y: 1.15, z: 0.25 } as const;

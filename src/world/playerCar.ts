@@ -28,7 +28,7 @@ export function createPlayerCar(): { exterior: Group; cockpit: Group } {
   const cockpit = new Group();
   const dash = block(1.7, 0.25, 0.45, lambert(COLORS.dash), 0, 0.85, DRIVER_EYE.z - 0.75);
   dash.name = 'dash';
-  const hood = block(1.8, 0.08, 1.7, lambert(COLORS.playerPaint), 0, 0.82, -1.35);
+  const hood = block(1.8, 0.06, 1.7, lambert(COLORS.playerPaint), 0, 0.88, -1.35);
   hood.name = 'hood';
   const column = new Group();
   column.position.set(DRIVER_EYE.x, 0.98, DRIVER_EYE.z - 0.5);
