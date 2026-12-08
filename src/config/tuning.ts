@@ -197,3 +197,14 @@ export const READING_PANEL_W_M = 0.9;
 export const READING_PANEL_H_M = 1;
 export const READING_DONE_W_M = 0.4;
 export const READING_DONE_H_M = 0.11;
+
+/** Verdict: weighted total of the four scores minus a capped look-away penalty; below VERDICT_ARREST_BELOW is arrested. */
+export const VERDICT_WEIGHTS = { drive: 0.2, 'test-one-leg': 0.35, 'test-finger': 0.35, 'test-reading': 0.1 } as const;
+export const VERDICT_ARREST_BELOW = 60;
+export const VERDICT_LOOK_AWAY_PENALTY = 2;
+export const VERDICT_LOOK_AWAY_CAP = 10;
+export const VERDICT_FADE_MS = 800;
+export const VERDICT_HOLD_MS = 1500;
+export const VERDICT_FALLBACK_VOICE_MS = 2500;
+export const DOOR_SLAM_VOLUME = 0.5;
+export const DOOR_SLAM_S = 0.25;
