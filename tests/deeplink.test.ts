@@ -26,6 +26,10 @@ describe('parseDeepLink (step 3)', () => {
     expect(parseDeepLink('?desktop&phase=effects&bac=0.12')).toEqual({ playground: 'effects', bac: 0.12, desktop: true });
   });
 
+  it('sets playground for phase=gallery', () => {
+    expect(parseDeepLink('?desktop&phase=gallery')).toEqual({ playground: 'gallery', desktop: true });
+  });
+
   it('returns only desktop false for an empty query', () => {
     expect(parseDeepLink('')).toEqual({ desktop: false });
   });
