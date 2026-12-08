@@ -1,12 +1,13 @@
 import { Group } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { DRIVE_AUTO_STOP_S, DRIVE_COP_S, DRIVE_MAX_S } from '../src/config/tuning';
+import { DRIVE_AUTO_STOP_S, DRIVE_COP_S, DRIVE_CRASH_OFF_ROAD_M, DRIVE_MAX_S } from '../src/config/tuning';
 import { createPlaceholderBac, intensityFor } from '../src/core/bac';
 import type { GameContext } from '../src/core/context';
 import type { Input } from '../src/core/input';
 import type { Phase } from '../src/core/phases';
 import { createRunState } from '../src/core/run';
 import { drivePhase } from '../src/phases/drive';
+import { distanceToRoad } from '../src/world/road';
 
 const DT = 1 / 60;
 
@@ -113,5 +114,14 @@ describe('drive crash', () => {
     expect(t).toBeLessThan(DRIVE_COP_S);
     expect(ctx.run.crashed).toBe(true);
     expect(ctx.run.scores.drive).toEqual({ value: 0, detail: 'Crashed' });
+  });
+});
+
+describe('drive tree crash', () => {
+  it('a tree hit crashes before the car is far off the road', () => {
+    const { ctx, goTo, runUntil } = setup((t) => (t < 1.6 ? 1 : 0));
+    runUntil(DRIVE_COP_S);
+    expect(goTo).toHaveBeenCalledExactlyOnceWith('crashed');
+    expect(distanceToRoad(ctx.rig.position.x, ctx.rig.position.z)).toBeLessThan(DRIVE_CRASH_OFF_ROAD_M - 1);
   });
 });
