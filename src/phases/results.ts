@@ -20,7 +20,7 @@ registerPhase('results', {
       `Target BAC: ${run.targetBac.toFixed(2)}${run.reducedEffects ? ' (reduced effects)' : ''}`,
       `Verdict: ${run.verdict ?? 'not decided'}`,
       ...Object.entries(SCORES).map(([key, name]) => `${name}: ${scoreText(run.scores[key as keyof typeof SCORES])}`),
-      `Answer: ${run.answer ?? '—'}`,
+      `Answer: ${run.answer ? `${run.answer.text} (${run.answer.msToPress} ms)` : '—'}`,
       `Look-aways: ${run.lookAways}`,
     ]);
     const back = new Button('Back to menu', 0.6, 0.13, () => ctx.goTo('menu'));

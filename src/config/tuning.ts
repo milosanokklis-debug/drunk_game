@@ -148,3 +148,25 @@ export const DRIVE_STOP_LANE_M = ROAD_WIDTH_M / 2 - 1;
 export const DRIVE_COP_GAP_M = 12;
 export const STEERING_WHEEL_MAX_RAD = 1.5;
 export const CRASH_MESSAGE_MS = 2500;
+
+/** Look-away detector: head this far from the cop for this long fires once, then waits out the cooldown. */
+export const LOOK_AWAY_ANGLE_DEG = 100;
+export const LOOK_AWAY_HOLD_S = 1.5;
+export const LOOK_AWAY_COOLDOWN_S = 8;
+
+/** Stop phases: road position of the stop, the cop's distance from the player, fade and hold times. */
+export const STOP_S = 60;
+export const STOP_PLAYER_DISTANCE_M = 1.5;
+export const PULLOVER_FADE_MS = 800;
+export const PULLOVER_HOLD_MS = 2500;
+
+/** Question buttons: size, spacing, and how far BAC (up to QUESTION_MAX_BAC) shrinks, drifts and jitters them. */
+export const QUESTION_MAX_BAC = 0.2;
+export const QUESTION_BUTTON_W_M = 0.6;
+export const QUESTION_BUTTON_H_M = 0.11;
+export const QUESTION_BUTTON_GAP_M = 0.15;
+export const QUESTION_SHRINK_MAX = 0.55;
+export const QUESTION_DRIFT_M = 0.12;
+export const QUESTION_DRIFT_HZ = 0.35;
+export const QUESTION_JITTER_M = 0.02;
+export const QUESTION_JITTER_HZ = 9;
