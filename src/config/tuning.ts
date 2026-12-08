@@ -54,3 +54,25 @@ export const STEER_LAG_TAU_S = 0.35;
 export const STEER_LAG_MIN_TAU_S = 0.025;
 export const STEER_OVERCORRECTION_GAIN = 0.7;
 export const STEER_SUBSTEP_S = 1 / 120;
+
+export const CRUISE_SPEED_MS = 20;
+export const ROAD_MIN_DRIVE_S = 30;
+export const ROAD_WIDTH_M = 7;
+export const ROAD_OFF_MARGIN_M = 0.5;
+export const ROAD_START = { x: -110, z: 130 } as const;
+/** The route from ROAD_START heading -z; turnDeg > 0 bends left, 0 is straight. The U-turns and the last bend are under 25 m radius. */
+export const ROAD_SEGMENTS: readonly { lengthM: number; turnDeg: number }[] = [
+  { lengthM: 90, turnDeg: 0 },
+  { lengthM: 50, turnDeg: 25 },
+  { lengthM: 50, turnDeg: -25 },
+  { lengthM: 30, turnDeg: 0 },
+  { lengthM: Math.PI * 20, turnDeg: -180 },
+  { lengthM: 60, turnDeg: 0 },
+  { lengthM: 40, turnDeg: 30 },
+  { lengthM: 40, turnDeg: -30 },
+  { lengthM: 40, turnDeg: 0 },
+  { lengthM: Math.PI * 22, turnDeg: 180 },
+  { lengthM: 120, turnDeg: 0 },
+  { lengthM: Math.PI * 9, turnDeg: -90 },
+  { lengthM: 60, turnDeg: 0 },
+];
