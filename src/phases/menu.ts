@@ -39,6 +39,7 @@ registerPhase('menu', {
     panel.add(reduced);
 
     const start = new Button('Start', 0.5, 0.14, () => {
+      ctx.voice.unlock?.();
       ctx.run = createRunState(chosen, ctx.run.reducedEffects);
       ctx.bac.setLevel(chosen);
       ctx.goTo('drive');

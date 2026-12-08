@@ -18,6 +18,8 @@ Deep links: `?phase=<phase>&bac=<0..0.25>` starts in any phase with a fresh run 
 
 All tuning numbers live in `src/config/tuning.ts`.
 
+Voice lines, recordings and redeploy: see [VOICE.md](VOICE.md).
+
 ## Running on the server
 
 See [SETUP.md](SETUP.md): `docker compose up -d --build` serves the game on port 8080.

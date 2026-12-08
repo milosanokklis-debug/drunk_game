@@ -45,6 +45,8 @@ export const LINE_TEXT: Record<LineId, string> = {
 export interface Voice {
   /** Resolves when the line has finished. */
   play(lineId: LineId): Promise<void>;
+  /** Called from a user gesture (menu Start) so the browser lets audio play. */
+  unlock?(): void;
 }
 
 export function estimateDurationMs(text: string): number {
