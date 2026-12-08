@@ -14,7 +14,7 @@ export interface RunState {
   crashed: boolean;
   lookAways: number;
   answer: string | null;
-  scores: Partial<Record<TestPhase, Score>>;
+  scores: Partial<Record<'drive' | TestPhase, Score>>;
   verdict: 'released' | 'arrested' | null;
 }
 

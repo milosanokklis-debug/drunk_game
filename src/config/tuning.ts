@@ -129,3 +129,23 @@ export const SIREN_VOLUME = 0.12;
 export const SIREN_LOW_HZ = 650;
 export const SIREN_HIGH_HZ = 1400;
 export const SIREN_PERIOD_S = 3;
+
+/** Drive phase timeline (seconds from the start of the drive). */
+export const DRIVE_RAMP_S = 15;
+export const DRIVE_COP_S = 15;
+export const DRIVE_AUTO_STOP_S = 25;
+export const DRIVE_MAX_S = 30;
+/** Further than this from the centreline counts as a crash. */
+export const DRIVE_CRASH_OFF_ROAD_M = 12;
+/** Yaw rate at full steer; above CRUISE_SPEED_MS / tightest bend radius (20 m) so every bend can be taken. */
+export const DRIVE_MAX_TURN_RATE_RAD_S = 1.4;
+export const DRIVE_BRAKE_DECEL_MS2 = 6;
+export const DRIVE_BRAKE_THRESHOLD = 0.3;
+export const DRIVE_CAR_RADIUS_M = 0.9;
+/** Start and cop lane: right of the centreline; auto pull-over target: near the right edge. */
+export const DRIVE_LANE_M = ROAD_WIDTH_M / 4;
+export const DRIVE_STOP_LANE_M = ROAD_WIDTH_M / 2 - 1;
+export const DRIVE_AUTO_LOOKAHEAD_M = 12;
+export const DRIVE_COP_GAP_M = 12;
+export const STEERING_WHEEL_MAX_RAD = 1.5;
+export const CRASH_MESSAGE_MS = 2500;
