@@ -69,7 +69,10 @@ export function createDesktopInput(camera: PerspectiveCamera, dom: HTMLElement):
   });
   dom.addEventListener('click', () => {
     selected = true;
-    if (document.pointerLockElement !== dom) void dom.requestPointerLock();
+    if (document.pointerLockElement === dom) return;
+    Promise.resolve(dom.requestPointerLock()).catch((error: unknown) =>
+      console.warn('pointer lock refused; selecting with the mouse cursor', error),
+    );
   });
 
   const held = (...codes: string[]) => codes.some((c) => keys.has(c));
