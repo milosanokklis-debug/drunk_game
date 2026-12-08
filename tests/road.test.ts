@@ -62,3 +62,9 @@ describe('road (step 1)', () => {
     }
   });
 });
+
+describe('road guards (review)', () => {
+  it('isOffRoad treats a NaN position as off the road', () => {
+    expect(isOffRoad(NaN, 0)).toBe(true);
+  });
+});
