@@ -23,7 +23,18 @@ import { createPlayerCar } from '../world/playerCar';
 import { createRoad, offsetFrom } from '../world/road';
 import { createRoadMesh } from '../world/roadMesh';
 import { createForest, hitsTree } from '../world/trees';
-import { delayedBrake, driveScore, driveStage, effectiveBac, isFarOffRoad, speedAfterBraking, turnToward } from './driveLogic';
+import {
+  countCrossing,
+  createCrossings,
+  delayedBrake,
+  driveScore,
+  driveStage,
+  effectiveBac,
+  isFarOffRoad,
+  signedOffset,
+  speedAfterBraking,
+  turnToward,
+} from './driveLogic';
 
 function buildWorld() {
   const road = createRoad();
@@ -54,6 +65,7 @@ interface Car {
 let t = 0;
 let offLaneS = 0;
 let copShown = false;
+let crossings = createCrossings();
 let car: Car;
 
 function startCar(): Car {
@@ -86,7 +98,7 @@ function moveRig(rig: Group): void {
 
 function finish(ctx: GameContext): void {
   ctx.run.crashed = false;
-  ctx.run.scores.drive = { value: driveScore(offLaneS, t, false), detail: `${offLaneS.toFixed(1)} s off lane` };
+  ctx.run.scores.drive = { value: driveScore(crossings.count, false), detail: `${crossings.count} centre-line crossing${crossings.count === 1 ? '' : 's'}, ${offLaneS.toFixed(1)} s off lane` };
   ctx.goTo('pullover');
 }
 
@@ -97,6 +109,7 @@ export const drivePhase: PhaseHandler = {
     t = 0;
     offLaneS = 0;
     copShown = false;
+    crossings = createCrossings();
     car = startCar();
     ctx.bac.setLevel(0);
     ctx.worldRoot.add(...world.scenery);
@@ -130,9 +143,10 @@ export const drivePhase: PhaseHandler = {
     const { x, z } = car;
     if (hitsTree(x, z, DRIVE_CAR_RADIUS_M, w.colliders) || isFarOffRoad(w.road.distanceTo(x, z))) {
       ctx.run.crashed = true;
-      ctx.run.scores.drive = { value: driveScore(offLaneS, t, true), detail: 'Crashed' };
+      ctx.run.scores.drive = { value: driveScore(crossings.count, true), detail: 'Crashed' };
       return ctx.goTo('crashed');
     }
+    countCrossing(crossings, signedOffset(w.road.centerAt(car.s), x, z));
     if (w.road.isOffRoad(x, z, ROAD_OFF_MARGIN_M)) offLaneS += dt;
 
     if (stage !== 'cruise') {

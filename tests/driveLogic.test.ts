@@ -7,42 +7,42 @@ import {
   DRIVE_CRASH_OFF_ROAD_M,
   DRIVE_MAX_S,
 } from '../src/config/tuning';
-import { delayedBrake, driveScore, driveStage, effectiveBac, isFarOffRoad, speedAfterBraking } from '../src/phases/driveLogic';
-import { roadLength } from '../src/world/road';
+import { countCrossing, createCrossings, delayedBrake, driveScore, driveStage, effectiveBac, isFarOffRoad, signedOffset, speedAfterBraking } from '../src/phases/driveLogic';
+import { offsetFrom, roadLength } from '../src/world/road';
 
 describe('effectiveBac', () => {
-  it('ramps linearly from 0 to the target over 15 s, then holds', () => {
+  it('ramps linearly from 0 to the target over 25 s, then holds', () => {
     expect(effectiveBac(0, 0.12)).toBe(0);
-    expect(effectiveBac(7.5, 0.12)).toBeCloseTo(0.06);
-    expect(effectiveBac(15, 0.12)).toBeCloseTo(0.12);
-    expect(effectiveBac(30, 0.12)).toBeCloseTo(0.12);
+    expect(effectiveBac(12.5, 0.12)).toBeCloseTo(0.06);
+    expect(effectiveBac(25, 0.12)).toBeCloseTo(0.12);
+    expect(effectiveBac(40, 0.12)).toBeCloseTo(0.12);
   });
 });
 
 describe('driveStage timeline', () => {
-  it('cruises until the cop appears at 15 s', () => {
+  it('cruises until the cop appears at 25 s', () => {
     expect(driveStage(0, false)).toBe('cruise');
-    expect(driveStage(14.9, false)).toBe('cruise');
-    expect(driveStage(15, false)).toBe('cop');
+    expect(driveStage(24.9, false)).toBe('cruise');
+    expect(driveStage(25, false)).toBe('cop');
   });
 
-  it('starts the auto pull-over at 25 s without braking', () => {
-    expect(driveStage(24.9, false)).toBe('cop');
-    expect(driveStage(25, false)).toBe('autoStop');
+  it('starts the auto pull-over at 35 s without braking', () => {
+    expect(driveStage(34.9, false)).toBe('cop');
+    expect(driveStage(35, false)).toBe('autoStop');
   });
 
   it('ends earlier when the car is stopped after the cop', () => {
-    expect(driveStage(18, true)).toBe('done');
-    expect(driveStage(26, true)).toBe('done');
+    expect(driveStage(28, true)).toBe('done');
+    expect(driveStage(36, true)).toBe('done');
   });
 
   it('ignores a stop before the cop', () => {
     expect(driveStage(10, true)).toBe('cruise');
   });
 
-  it('ends at the 30 s hard cap', () => {
-    expect(driveStage(29.9, false)).toBe('autoStop');
-    expect(driveStage(30, false)).toBe('done');
+  it('ends at the 40 s hard cap', () => {
+    expect(driveStage(39.9, false)).toBe('autoStop');
+    expect(driveStage(40, false)).toBe('done');
   });
 
   it('never runs past the end of the road', () => {
@@ -51,19 +51,16 @@ describe('driveStage timeline', () => {
 });
 
 describe('driveScore', () => {
-  it('is 100 minus the share of time off lane', () => {
-    expect(driveScore(0, 30, false)).toBe(100);
-    expect(driveScore(15, 30, false)).toBe(50);
-    expect(driveScore(10, 30, false)).toBe(67);
+  it('is 100 minus 10 per centre-line crossing', () => {
+    expect(driveScore(0, false)).toBe(100);
+    expect(driveScore(3, false)).toBe(70);
+    expect(driveScore(10, false)).toBe(0);
+    expect(driveScore(14, false)).toBe(0);
   });
 
   it('is 0 after a crash', () => {
-    expect(driveScore(0, 30, true)).toBe(0);
-    expect(driveScore(12, 20, true)).toBe(0);
-  });
-
-  it('is 100 for a drive of no length', () => {
-    expect(driveScore(0, 0, false)).toBe(100);
+    expect(driveScore(0, true)).toBe(0);
+    expect(driveScore(5, true)).toBe(0);
   });
 });
 
@@ -103,5 +100,39 @@ describe('delayedBrake', () => {
     for (; t < 2; t += 0.1) delayedBrake(queue, t, 1, 1);
     expect(delayedBrake(queue, t, 0, 1)).toBe(1);
     expect(queue.length).toBeLessThan(DRIVE_BRAKE_DELAY_MAX_S / 0.1 + 3);
+  });
+});
+
+describe('signedOffset', () => {
+  it('is positive right of the centreline and negative left, matching offsetFrom', () => {
+    const p = { x: 10, z: 20, heading: 0.7 };
+    const right = offsetFrom(p, 1.75);
+    const left = offsetFrom(p, -2);
+    expect(signedOffset(p, right.x, right.z)).toBeCloseTo(1.75);
+    expect(signedOffset(p, left.x, left.z)).toBeCloseTo(-2);
+  });
+});
+
+describe('countCrossing', () => {
+  const run = (offsets: number[]) => {
+    const state = createCrossings();
+    for (const o of offsets) countCrossing(state, o);
+    return state.count;
+  };
+
+  it('counts one for a right to left pass', () => {
+    expect(run([1.7, 0.5, -0.5, -1.7])).toBe(1);
+  });
+
+  it('ignores wobble within the hysteresis', () => {
+    expect(run([1.7, 0.2, -0.2, 0.1, -0.29, 0.2])).toBe(0);
+  });
+
+  it('counts each new left entry after returning right', () => {
+    expect(run([1.7, -1, 1, -1])).toBe(2);
+  });
+
+  it('counts a jittery pass once', () => {
+    expect(run([1, -0.4, -0.2, -0.4, -1])).toBe(1);
   });
 });
