@@ -1,14 +1,14 @@
 /** Every tunable number in the game lives here. */
 
-export const BAC_OPTIONS = [0, 0.04, 0.08, 0.12, 0.16, 0.2] as const;
+export const BAC_OPTIONS = [0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3] as const;
 export const DEFAULT_BAC = 0.08;
 
 export const COMFORT_SCALE_FULL = 1;
 export const COMFORT_SCALE_REDUCED = 0.5;
-export const MAX_BAC_FOR_INTENSITY = 0.2;
+export const MAX_BAC_FOR_INTENSITY = 0.3;
 
 export const DEEP_LINK_BAC_MIN = 0;
-export const DEEP_LINK_BAC_MAX = 0.25;
+export const DEEP_LINK_BAC_MAX = 0.3;
 
 export const PLACEHOLDER_FLASH_MS = 500;
 
@@ -23,6 +23,9 @@ export const EYE_HEIGHT_M = 1.2;
 export const RIG_START_Z = 0;
 
 export const UI_DISTANCE_M = 1.6;
+/** Menu BAC buttons: one row of BAC_OPTIONS.length, centred on the panel. */
+export const MENU_BAC_BUTTON_W_M = 0.15;
+export const MENU_BAC_BUTTON_SPACING_M = 0.17;
 export const UI_PX_PER_M = 400;
 export const SUBTITLE_Y_M = -0.4;
 /** Closer than UI_DISTANCE_M so subtitles never z-fight with a menu. */
@@ -161,7 +164,7 @@ export const PULLOVER_FADE_MS = 800;
 export const PULLOVER_HOLD_MS = 2500;
 
 /** Question buttons: size, spacing, and how far BAC (up to QUESTION_MAX_BAC) shrinks, drifts and jitters them. */
-export const QUESTION_MAX_BAC = 0.2;
+export const QUESTION_MAX_BAC = 0.3;
 export const QUESTION_BUTTON_W_M = 0.6;
 export const QUESTION_BUTTON_H_M = 0.11;
 export const QUESTION_BUTTON_GAP_M = 0.15;
