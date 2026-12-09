@@ -8,9 +8,10 @@ import { createBacEffects } from '../src/effects/bacEffects';
 describe('intensityFor (step 4)', () => {
   it('scales BAC to 0..1 against the max BAC and the comfort scale', () => {
     expect(intensityFor(0, 1)).toBe(0);
-    expect(intensityFor(0.1, 1)).toBeCloseTo(0.5);
+    expect(intensityFor(0.15, 1)).toBeCloseTo(0.5);
     expect(intensityFor(0.3, 1)).toBe(1);
-    expect(intensityFor(0.2, 0.5)).toBeCloseTo(0.5);
+    expect(intensityFor(0.4, 1)).toBe(1);
+    expect(intensityFor(0.3, 0.5)).toBeCloseTo(0.5);
   });
 });
 
@@ -19,7 +20,7 @@ describe('placeholder BacEffects (step 4)', () => {
     let comfort = 1;
     const bac = createPlaceholderBac(() => comfort);
     expect(bac.intensity()).toBe(0);
-    bac.setLevel(0.1);
+    bac.setLevel(0.15);
     expect(bac.intensity()).toBeCloseTo(0.5);
     comfort = 0.5;
     expect(bac.intensity()).toBeCloseTo(0.25);
