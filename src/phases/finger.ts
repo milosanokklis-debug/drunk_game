@@ -3,12 +3,13 @@ import { COLORS, FINGER_DURATION_S, FINGER_BALL_M } from '../config/tuning';
 import type { PhaseHandler } from '../core/phases';
 import { startLookAway } from '../services/lookAway';
 import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
-import { fingerScore, ballPath, type FingerFrame } from './fingerLogic';
+import { fingerScore, ballPath, fingerSpeedFactor, type FingerFrame } from './fingerLogic';
 
 let stop: ReturnType<typeof enterStop>;
 let ball: Mesh<SphereGeometry, MeshBasicMaterial>;
 let frames: FingerFrame[] = [];
 let elapsed = 0;
+let pathT = 0;
 let running = false;
 let finished = false;
 
@@ -17,6 +18,7 @@ export const fingerPhase: PhaseHandler = {
   enter(ctx) {
     frames = [];
     elapsed = 0;
+    pathT = 0;
     running = false;
     finished = false;
     stop = enterStop(ctx);
@@ -41,7 +43,8 @@ export const fingerPhase: PhaseHandler = {
     stop.stop.copCar.setLights(elapsed);
     if (!running || finished) return;
     elapsed += dt;
-    const p = ballPath(elapsed);
+    pathT += dt * fingerSpeedFactor(ctx.run.targetBac);
+    const p = ballPath(pathT);
     ball.position.set(p.x, p.y, p.z);
     const head = ctx.input.headPose().position;
     frames.push({ head, forward: ctx.input.headForward(), ball: ball.getWorldPosition(new Vector3()) });

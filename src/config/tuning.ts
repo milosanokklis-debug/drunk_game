@@ -227,7 +227,9 @@ export const FINGER_PATH_W_M = 0.35;
 export const FINGER_PATH_H_M = 0.2;
 export const FINGER_PATH_HZ_X = 0.1;
 export const FINGER_PATH_HZ_Y = 0.15;
-export const FINGER_BALL_M = 0.08;
+export const FINGER_BALL_M = 0.04;
+/** Extra ball speed at max BAC: speed is 1x sober and 1 + this at MAX_BAC_FOR_INTENSITY. */
+export const FINGER_SPEED_MAX_GAIN = 1.5;
 
 /** Verdict: weighted total of the three scores minus a capped look-away penalty (shown on results); below VERDICT_ARREST_BELOW is arrested. */
 export const VERDICT_WEIGHTS = { drive: 0.2, 'test-one-leg': 0.4, 'test-finger': 0.4 } as const;

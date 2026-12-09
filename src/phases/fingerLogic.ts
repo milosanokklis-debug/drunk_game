@@ -6,6 +6,8 @@ import {
   FINGER_PATH_HZ_X,
   FINGER_PATH_HZ_Y,
   FINGER_PATH_W_M,
+  FINGER_SPEED_MAX_GAIN,
+  MAX_BAC_FOR_INTENSITY,
 } from '../config/tuning';
 import type { Score } from '../core/run';
 import { angleDeg, type Vec3 } from '../services/lookAway';
@@ -23,6 +25,11 @@ export function ballPath(t: number): Vec3 {
     y: EYE_HEIGHT_M + FINGER_PATH_H_M * Math.sin(2 * Math.PI * FINGER_PATH_HZ_Y * t),
     z: -FINGER_DISTANCE_M,
   };
+}
+
+/** How fast the ball moves at this BAC: 1 sober, 1 + FINGER_SPEED_MAX_GAIN at MAX_BAC_FOR_INTENSITY and above. */
+export function fingerSpeedFactor(bac: number): number {
+  return 1 + FINGER_SPEED_MAX_GAIN * Math.min(1, Math.max(0, bac / MAX_BAC_FOR_INTENSITY));
 }
 
 /** Percentage of frames whose head direction is within FINGER_ON_TARGET_DEG of the ball. */
