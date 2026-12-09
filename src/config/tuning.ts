@@ -207,3 +207,15 @@ export const VERDICT_FADE_MS = 800;
 export const VERDICT_HOLD_MS = 1500;
 export const DOOR_SLAM_VOLUME = 0.5;
 export const DOOR_SLAM_S = 0.25;
+
+/** Garbling: share of letters touched at QUESTION_MAX_BAC, and how often labels are re-garbled. */
+export const GARBLE_MAX_RATIO = 0.4;
+export const GARBLE_INTERVAL_S = 0.5;
+
+/** Reading clipboard sway at QUESTION_MAX_BAC. */
+export const READING_SWAY_M = 0.06;
+export const READING_SWAY_HZ = 0.4;
+
+/** Menus draw over the scene; subtitles draw over menus. */
+export const UI_RENDER_ORDER = 10;
+export const SUBTITLE_RENDER_ORDER = 11;
