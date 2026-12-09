@@ -40,11 +40,32 @@ describe('finger phase', () => {
     fingerPhase.enter(ctx);
     expect(message).not.toHaveBeenCalled();
     expect(play).toHaveBeenCalledWith('cop_finger_instr');
-    const ball = ctx.rig.getObjectByName('finger-ball') as Mesh;
+    const ball = ctx.worldRoot.getObjectByName('finger-ball') as Mesh;
     expect(ball.geometry).toBeInstanceOf(SphereGeometry);
     expect(ctx.rig.getObjectByName('finger-glove')).toBeUndefined();
     fingerPhase.exit(ctx);
-    expect(ctx.rig.getObjectByName('finger-ball')).toBeUndefined();
+    expect(ctx.worldRoot.getObjectByName('finger-ball')).toBeUndefined();
+  });
+
+  it('sways with the world: the BAC rotation of worldRoot moves the ball', () => {
+    const { ctx } = setup();
+    fingerPhase.enter(ctx);
+    const ball = ctx.worldRoot.getObjectByName('finger-ball')!;
+    const before = ball.getWorldPosition(new Vector3());
+    ctx.worldRoot.rotation.y = 0.3;
+    ctx.worldRoot.updateMatrixWorld(true);
+    expect(ball.getWorldPosition(new Vector3()).distanceTo(before)).toBeGreaterThan(0.01);
+    fingerPhase.exit(ctx);
+  });
+
+  it('never shows a ui panel while running', async () => {
+    const { ctx } = setup();
+    const show = vi.spyOn(ctx.ui, 'show');
+    fingerPhase.enter(ctx);
+    await flush();
+    for (let i = 0; i < 20; i++) fingerPhase.update(0.1, ctx);
+    expect(show).not.toHaveBeenCalled();
+    fingerPhase.exit(ctx);
   });
 
   it('scores after 30 s, plays the done line, moves to the verdict and keeps the look-away watch on', async () => {

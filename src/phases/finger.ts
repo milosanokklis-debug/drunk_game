@@ -1,4 +1,4 @@
-import { SphereGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Group, SphereGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { COLORS, FINGER_DURATION_S, FINGER_BALL_M } from '../config/tuning';
 import type { PhaseHandler } from '../core/phases';
 import { startLookAway } from '../services/lookAway';
@@ -6,6 +6,7 @@ import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
 import { fingerScore, ballPath, fingerSpeedFactor, type FingerFrame } from './fingerLogic';
 
 let stop: ReturnType<typeof enterStop>;
+let anchor: Group;
 let ball: Mesh<SphereGeometry, MeshBasicMaterial>;
 let frames: FingerFrame[] = [];
 let elapsed = 0;
@@ -32,7 +33,11 @@ export const fingerPhase: PhaseHandler = {
     ball.name = 'finger-ball';
     const start = ballPath(0);
     ball.position.set(start.x, start.y, start.z);
-    ctx.rig.add(ball);
+    anchor = new Group();
+    anchor.position.copy(ctx.rig.position);
+    anchor.rotation.copy(ctx.rig.rotation);
+    anchor.add(ball);
+    ctx.worldRoot.add(anchor);
     ctx.voice
       .play('cop_finger_instr')
       .catch((error: unknown) => console.warn('cop_finger_instr failed to play', error))
@@ -56,7 +61,7 @@ export const fingerPhase: PhaseHandler = {
       .then(() => ctx.goTo('verdict'));
   },
   exit(ctx) {
-    ctx.rig.remove(ball);
+    ctx.worldRoot.remove(anchor);
     ball.geometry.dispose();
     ball.material.dispose();
     ctx.ui.clear();
