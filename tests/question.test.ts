@@ -52,23 +52,33 @@ describe('question phase', () => {
     expect(goTo).toHaveBeenCalledExactlyOnceWith('test-one-leg');
   });
 
-  it('shrinks and moves the buttons at high BAC but not at 0', () => {
+  it('shrinks the buttons at high BAC but not at 0', () => {
     const drunk = setup(0.16);
     questionPhase.update(1.1, drunk.ctx);
     expect(drunk.buttons[0]!.scale.x).toBeLessThan(1);
     const sober = setup(0);
     questionPhase.update(1.1, sober.ctx);
     expect(sober.buttons[0]!.scale.x).toBe(1);
-    expect(sober.buttons[0]!.position.x).toBe(0);
   });
 
-  it('garbles the labels at high BAC but not at 0', () => {
-    const labels = (bac: number) => {
-      const { ctx, buttons } = setup(bac);
-      questionPhase.update(0.6, ctx);
-      return buttons.map((b) => (b as unknown as { label: string }).label);
-    };
-    expect(labels(0)).toEqual(['No', 'Of course not', 'Hecckkk nahh', 'Definitely not', 'Most assuredly not']);
-    expect(labels(0.2)).not.toEqual(labels(0));
+  it('keeps the plain labels at every time', () => {
+    const { ctx, buttons } = setup(0.2);
+    const labels = () => buttons.map((b) => (b as unknown as { label: string }).label);
+    const plain = ['No', 'Of course not', 'Hecckkk nahh', 'Definitely not', 'Most assuredly not'];
+    expect(labels()).toEqual(plain);
+    questionPhase.update(0.6, ctx);
+    expect(labels()).toEqual(plain);
+    questionPhase.update(5, ctx);
+    expect(labels()).toEqual(plain);
+  });
+
+  it('orbits the buttons around the centre', () => {
+    const { ctx, buttons } = setup(0.1);
+    questionPhase.update(0.1, ctx);
+    const before = buttons.map((b) => b.position.clone());
+    expect(new Set(before.map((p) => p.x.toFixed(3))).size).toBeGreaterThan(1);
+    questionPhase.update(2, ctx);
+    buttons.forEach((b, i) => expect(b.position.distanceTo(before[i]!)).toBeGreaterThan(0.05));
+    buttons.forEach((b) => expect(b.position.z).toBe(0.01));
   });
 });
