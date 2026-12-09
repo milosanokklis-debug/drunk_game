@@ -1,5 +1,5 @@
 import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
-import { UI_PX_PER_M } from '../config/tuning';
+import { UI_PX_PER_M, UI_RENDER_ORDER } from '../config/tuning';
 
 const FONT = 'system-ui, sans-serif';
 
@@ -17,7 +17,8 @@ export class CanvasPlane extends Mesh<PlaneGeometry, MeshBasicMaterial> {
     if (!g) throw new Error('2d canvas context is not available');
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
-    super(new PlaneGeometry(widthM, heightM), new MeshBasicMaterial({ map: texture, transparent: true, fog: false }));
+    super(new PlaneGeometry(widthM, heightM), new MeshBasicMaterial({ map: texture, transparent: true, fog: false, depthTest: false }));
+    this.renderOrder = UI_RENDER_ORDER;
     this.canvas = canvas;
     this.g = g;
     this.texture = texture;
