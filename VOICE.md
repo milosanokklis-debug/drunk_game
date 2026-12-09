@@ -29,7 +29,7 @@ silent there; subtitles still show.
 | `cop_eyes_over_here` | cop | Eyes over here, please. Look at me. | `voice/cop_eyes_over_here.mp3` |
 | `cop_one_leg_instr` | cop | Stand on one leg, raise the other foot and count out loud until I say stop. | `voice/cop_one_leg_instr.mp3` |
 | `cop_one_leg_done` | cop | Okay, you can put your foot down. | `voice/cop_one_leg_done.mp3` |
-| `cop_finger_instr` | cop | Follow the green ball with your eyes, not the glove. Keep your head still. | `voice/cop_finger_instr.mp3` |
+| `cop_finger_instr` | cop | Follow the green ball with your eyes. Keep your head still. | `voice/cop_finger_instr.mp3` |
 | `cop_finger_done` | cop | Alright, that's good. | `voice/cop_finger_done.mp3` |
 | `cop_thinking` | cop | Give me a moment. | `voice/cop_thinking.mp3` |
 | `cop_released` | cop | You're free to go. Drive safely. | `voice/cop_released.mp3` |

@@ -69,6 +69,8 @@ describe('verdict phase', () => {
     await breathe(ctx);
     const texts = message.mock.calls.map(([text]) => String(text));
     expect(texts.some((t) => t.includes('0.00') && !t.includes('Over the limit'))).toBe(true);
+    expect(texts).not.toContain("You're good to go");
+    expect(texts).toContain('Blow into this');
     expect(ctx.run.verdict).toBe('released');
     expect(play.mock.calls).toEqual([['cop_thinking'], ['cop_released']]);
     expect(goTo).toHaveBeenCalledExactlyOnceWith('results');

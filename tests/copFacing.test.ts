@@ -24,10 +24,10 @@ describe('cop facing', () => {
 
 describe('voice text', () => {
   const lines: { id: string; text: string }[] = linesJson;
-  it('tells the player to follow the green ball, not the glove', () => {
+  it('tells the player to follow the green ball', () => {
     const text = lines.find((l) => l.id === 'cop_finger_instr')!.text;
     expect(text).toContain('green ball');
-    expect(text.replace('not the glove', '')).not.toContain('glove');
+    expect(text).not.toMatch(/glove/i);
   });
   it('mentions no nose', () => {
     expect(lines.filter((l) => /nose/i.test(l.text))).toEqual([]);

@@ -211,8 +211,6 @@ export const QUESTION_ORBIT_BAC_SPEEDUP = 1;
 
 /** One-leg test: score = 100 - sway (RMS sideways offset, points per cm) - drops (head falls ONE_LEG_DROP_M below its max within the window). */
 export const ONE_LEG_DURATION_S = 30;
-/** The "Stand on one leg" text stays up this long after it appears. */
-export const ONE_LEG_MESSAGE_S = 5;
 export const ONE_LEG_SWAY_PENALTY_PER_CM = 4;
 export const ONE_LEG_DROP_M = 0.1;
 export const ONE_LEG_DROP_WINDOW_S = 1;
