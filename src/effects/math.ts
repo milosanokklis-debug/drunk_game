@@ -20,12 +20,16 @@ import {
   HEAD_LAG_TAU_S,
   MAX_BAC_FOR_INTENSITY,
   SPIN_RATE_RAD_S,
+  SPIN_ROLL_RAD,
+  SPIN_ROLL_RATE_RAD_S,
   SPIN_YAW_RAD,
   SWAY_HZ,
   SWAY_PITCH_RAD,
   SWAY_ROLL_RAD,
   VIGNETTE_MAX_OPACITY,
 } from '../config/tuning';
+
+import type { Phase } from '../core/phases';
 
 const TAU = Math.PI * 2;
 
@@ -43,6 +47,13 @@ export function swayPitch(timeS: number, intensity: number): number {
 export function spinYaw(timeS: number, intensity: number): number {
   return crazy(intensity) * SPIN_YAW_RAD * Math.sin(SPIN_RATE_RAD_S * timeS);
 }
+
+export function spinRoll(timeS: number, intensity: number): number {
+  return crazy(intensity) * SPIN_ROLL_RAD * Math.sin(SPIN_ROLL_RATE_RAD_S * timeS);
+}
+
+/** Blur shows in every phase but the menu. */
+export const blurEnabledFor = (phase: Phase | null): boolean => phase !== 'menu';
 
 const wrap = (angle: number) => angle - TAU * Math.round(angle / TAU);
 

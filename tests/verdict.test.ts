@@ -25,7 +25,7 @@ function setup(score: number, targetBac = 0.1) {
   const message = vi.fn();
   const doorSlam = vi.fn();
   const run = createRunState(targetBac, false);
-  for (const key of ['drive', 'test-one-leg', 'test-finger', 'test-reading'] as const) run.scores[key] = { value: score, detail: '' };
+  for (const key of ['drive', 'test-one-leg', 'test-finger'] as const) run.scores[key] = { value: score, detail: '' };
   const ctx = {
     worldRoot: new Group(),
     rig: new Group(),

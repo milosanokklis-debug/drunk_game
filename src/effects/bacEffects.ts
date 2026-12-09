@@ -2,7 +2,7 @@ import { Euler, Fog, Quaternion, Vector3, type Group, type Scene } from 'three';
 import { intensityFor, type BacEffects } from '../core/bac';
 import type { Input } from '../core/input';
 import { BLUR_MAX_PX, HAZE_FOG_FAR_M, HAZE_FOG_NEAR_M, HAZE_MAX_OPACITY } from '../config/tuning';
-import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from './math';
+import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinRoll, spinYaw, swayPitch, swayRoll, vignetteOpacity } from './math';
 
 export interface BacEffectsParts {
   scene: Scene;
@@ -61,7 +61,7 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
       euler.set(
         swayPitch(timeS, i) + headLag(laggedPitch, HEAD_EULER.x, i),
         spinYaw(timeS, i) + headLag(laggedYaw, HEAD_EULER.y, i),
-        swayRoll(timeS, i),
+        swayRoll(timeS, i) + spinRoll(timeS, i),
       );
       worldRoot.quaternion.copy(rotation.setFromEuler(euler));
       pivot.copy(head.position);

@@ -39,7 +39,7 @@ describe('results phase', () => {
     expect(text).toContain('Eye tracking: —');
     expect(text).toContain('Answer: No (1234 ms)');
     expect(text).toContain('Look-aways: 2');
-    expect(text).toContain('Total: 34/100');
+    expect(text).toContain('Total: 36/100');
   });
 
   it('shows NOT ARRESTED when released', () => {

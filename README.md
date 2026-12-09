@@ -26,8 +26,7 @@ Deep links: `?phase=<phase>&bac=<0..0.3>` starts in any phase with a fresh run a
 Sobriety tests (desktop: mouse-look, click for buttons):
 - `/?desktop&phase=test-one-leg`: 30 s on one leg; sideways head sway and drops over 10 cm cost points.
 - `/?desktop&phase=test-finger`: 30 s following the green glove; score is the share of frames looking within 10° of it.
-- `/?desktop&phase=test-reading`: read the clipboard and click Done; 100 at 10 s or faster, 0 at 40 s or slower.
-- `/?desktop&phase=verdict`: the cop breathalyzes you (reading: the run's BAC) and arrests you at 0.08 or more or a score under 60 (fade to the back seat), else releases you. Then results with the scores, the weighted total (drive 20, one-leg 35, finger 35, reading 10, minus 2 per look-away up to 10) and Play again.
+- `/?desktop&phase=verdict`: the cop breathalyzes you (reading: the run's BAC) and arrests you at 0.08 or more or a score under 60 (fade to the back seat), else releases you. Then results with the scores, the weighted total (drive 20, one-leg 40, finger 40, minus 2 per look-away up to 10) and Play again.
 
 All tuning numbers live in `src/config/tuning.ts`.
 

@@ -78,12 +78,6 @@
     "file": "voice/cop_finger_done.mp3"
   },
   {
-    "id": "cop_reading_instr",
-    "speaker": "cop",
-    "text": "Read the lines on this card out loud for me.",
-    "file": "voice/cop_reading_instr.mp3"
-  },
-  {
     "id": "cop_thinking",
     "speaker": "cop",
     "text": "Give me a moment.",

@@ -51,7 +51,7 @@ export const fingerPhase: PhaseHandler = {
     ctx.voice
       .play('cop_finger_done')
       .catch((error: unknown) => console.warn('cop_finger_done failed to play', error))
-      .then(() => ctx.goTo('test-reading'));
+      .then(() => ctx.goTo('verdict'));
   },
   exit(ctx) {
     ctx.rig.remove(ball);
