@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { blurEnabledFor } from '../src/effects/math';
+import { effectsEnabledFor } from '../src/effects/math';
 
-describe('blurEnabledFor', () => {
-  it('blurs every phase but the menu', () => {
-    for (const phase of ['drive', 'question', 'test-finger', 'verdict'] as const) expect(blurEnabledFor(phase)).toBe(true);
-    expect(blurEnabledFor('menu')).toBe(false);
+describe('effectsEnabledFor', () => {
+  it('is off in the menu, crashed, results and the verdict cutscene', () => {
+    for (const phase of ['menu', 'crashed', 'results'] as const) expect(effectsEnabledFor(phase, false)).toBe(false);
+    expect(effectsEnabledFor('verdict', true)).toBe(false);
+  });
+
+  it('is on while driving and being tested', () => {
+    for (const phase of ['drive', 'pullover', 'question', 'test-finger', 'verdict'] as const) expect(effectsEnabledFor(phase, false)).toBe(true);
   });
 });

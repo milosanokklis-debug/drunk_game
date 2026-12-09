@@ -41,6 +41,9 @@ function say(ctx: GameContext, id: LineId): Promise<void> {
   return ctx.voice.play(id).catch((error: unknown) => console.warn(`${id} failed to play`, error));
 }
 
+/** True from the arrest fade on, until the phase is entered again. */
+export const isVerdictCutscene = (): boolean => stage === 'cutscene';
+
 const HOLD_MS = BREATHALYZER_HOLD_S * 1000;
 
 /** Shows the reading after one hold, then after another releases or arrests (cutscene). */
