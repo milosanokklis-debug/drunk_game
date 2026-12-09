@@ -89,7 +89,7 @@ export const STEER_OVERCORRECTION_GAIN = 0.85;
 export const STEER_SUBSTEP_S = 1 / 120;
 
 export const CRUISE_SPEED_MS = 20;
-export const ROAD_MIN_DRIVE_S = 30;
+export const ROAD_MIN_DRIVE_S = 40;
 export const ROAD_WIDTH_M = 7;
 export const ROAD_OFF_MARGIN_M = 0.5;
 export const ROAD_START = { x: -110, z: 130 } as const;
@@ -107,7 +107,7 @@ export const ROAD_SEGMENTS: readonly { lengthM: number; turnDeg: number }[] = [
   { lengthM: Math.PI * 22, turnDeg: 180 },
   { lengthM: 120, turnDeg: 0 },
   { lengthM: Math.PI * 9, turnDeg: -90 },
-  { lengthM: 60, turnDeg: 0 },
+  { lengthM: 125, turnDeg: 0 },
 ];
 
 export const FOREST_SEED = 1;
@@ -165,10 +165,10 @@ export const SIREN_HIGH_HZ = 1400;
 export const SIREN_PERIOD_S = 3;
 
 /** Drive phase timeline (seconds from the start of the drive). */
-export const DRIVE_RAMP_S = 15;
-export const DRIVE_COP_S = 15;
-export const DRIVE_AUTO_STOP_S = 25;
-export const DRIVE_MAX_S = 30;
+export const DRIVE_RAMP_S = 25;
+export const DRIVE_COP_S = 25;
+export const DRIVE_AUTO_STOP_S = 35;
+export const DRIVE_MAX_S = 40;
 /** Further than this from the centreline counts as a crash. */
 export const DRIVE_CRASH_OFF_ROAD_M = 12;
 /** Yaw rate at full steer and cruise speed (the tightest bend needs about 1 rad/s); the pull to one side at full intensity. */

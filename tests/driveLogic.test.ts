@@ -11,38 +11,38 @@ import { delayedBrake, driveScore, driveStage, effectiveBac, isFarOffRoad, speed
 import { roadLength } from '../src/world/road';
 
 describe('effectiveBac', () => {
-  it('ramps linearly from 0 to the target over 15 s, then holds', () => {
+  it('ramps linearly from 0 to the target over 25 s, then holds', () => {
     expect(effectiveBac(0, 0.12)).toBe(0);
-    expect(effectiveBac(7.5, 0.12)).toBeCloseTo(0.06);
-    expect(effectiveBac(15, 0.12)).toBeCloseTo(0.12);
-    expect(effectiveBac(30, 0.12)).toBeCloseTo(0.12);
+    expect(effectiveBac(12.5, 0.12)).toBeCloseTo(0.06);
+    expect(effectiveBac(25, 0.12)).toBeCloseTo(0.12);
+    expect(effectiveBac(40, 0.12)).toBeCloseTo(0.12);
   });
 });
 
 describe('driveStage timeline', () => {
-  it('cruises until the cop appears at 15 s', () => {
+  it('cruises until the cop appears at 25 s', () => {
     expect(driveStage(0, false)).toBe('cruise');
-    expect(driveStage(14.9, false)).toBe('cruise');
-    expect(driveStage(15, false)).toBe('cop');
+    expect(driveStage(24.9, false)).toBe('cruise');
+    expect(driveStage(25, false)).toBe('cop');
   });
 
-  it('starts the auto pull-over at 25 s without braking', () => {
-    expect(driveStage(24.9, false)).toBe('cop');
-    expect(driveStage(25, false)).toBe('autoStop');
+  it('starts the auto pull-over at 35 s without braking', () => {
+    expect(driveStage(34.9, false)).toBe('cop');
+    expect(driveStage(35, false)).toBe('autoStop');
   });
 
   it('ends earlier when the car is stopped after the cop', () => {
-    expect(driveStage(18, true)).toBe('done');
-    expect(driveStage(26, true)).toBe('done');
+    expect(driveStage(28, true)).toBe('done');
+    expect(driveStage(36, true)).toBe('done');
   });
 
   it('ignores a stop before the cop', () => {
     expect(driveStage(10, true)).toBe('cruise');
   });
 
-  it('ends at the 30 s hard cap', () => {
-    expect(driveStage(29.9, false)).toBe('autoStop');
-    expect(driveStage(30, false)).toBe('done');
+  it('ends at the 40 s hard cap', () => {
+    expect(driveStage(39.9, false)).toBe('autoStop');
+    expect(driveStage(40, false)).toBe('done');
   });
 
   it('never runs past the end of the road', () => {

@@ -54,7 +54,7 @@ describe('drive phase', () => {
   it('ramps the BAC from 0 and restores the target on exit', () => {
     const { ctx, runUntil } = setup(followRoad, () => 0, 0.12);
     expect(ctx.bac.intensity()).toBe(0);
-    runUntil(7.5);
+    runUntil(12.5);
     expect(ctx.bac.intensity()).toBeCloseTo(intensityFor(0.06, 1), 2);
     drivePhase.exit(ctx);
     expect(ctx.bac.intensity()).toBeCloseTo(intensityFor(0.12, 1));
@@ -67,7 +67,7 @@ describe('drive phase', () => {
     expect(ctx.rig.position.distanceTo(start)).toBeGreaterThan(30);
   });
 
-  it('adds the cop car, siren and cop_pull_over line at 15 s', () => {
+  it('adds the cop car, siren and cop_pull_over line at 25 s', () => {
     const { ctx, runUntil } = setup();
     runUntil(DRIVE_COP_S - 0.1);
     const before = ctx.worldRoot.children.length;
@@ -81,7 +81,7 @@ describe('drive phase', () => {
     expect(ctx.voice.play).toHaveBeenCalledTimes(1);
   });
 
-  it('following the road it pulls over from 25 s and goes to pullover by the 30 s cap with a drive score', () => {
+  it('following the road it pulls over from 35 s and goes to pullover by the 40 s cap with a drive score', () => {
     const { ctx, goTo, runUntil } = setup();
     runUntil(DRIVE_AUTO_STOP_S - 0.05);
     expect(goTo).not.toHaveBeenCalled();
@@ -93,7 +93,7 @@ describe('drive phase', () => {
     expect(ctx.run.scores.drive?.value).toBeGreaterThanOrEqual(90);
   });
 
-  it('goes to pullover before 25 s when braking to a stop after the cop', () => {
+  it('goes to pullover before 35 s when braking to a stop after the cop', () => {
     const { ctx, goTo, runUntil } = setup(followRoad, (t) => (t > DRIVE_COP_S ? 1 : 0));
     const t = runUntil(DRIVE_MAX_S + 1);
     expect(goTo).toHaveBeenCalledExactlyOnceWith('pullover');
