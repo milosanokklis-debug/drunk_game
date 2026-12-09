@@ -1,7 +1,8 @@
 import { Euler, Fog, Quaternion, Vector3, type Group, type Scene } from 'three';
 import { intensityFor, type BacEffects } from '../core/bac';
 import type { Input } from '../core/input';
-import { blackoutOpacity, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from './math';
+import { BLUR_MAX_PX, HAZE_FOG_FAR_M, HAZE_FOG_NEAR_M, HAZE_MAX_OPACITY } from '../config/tuning';
+import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from './math';
 
 export interface BacEffectsParts {
   scene: Scene;
@@ -9,13 +10,19 @@ export interface BacEffectsParts {
   /** Anything with an opacity, e.g. the vignette material. */
   vignette: { opacity: number };
   blackout: { opacity: number };
+  /** Grey haze over the view: the headset's stand-in for blur. */
+  haze: { opacity: number };
+  /** True in WebXR, where a CSS filter on the canvas does nothing. */
+  isPresenting: () => boolean;
+  /** Desktop blur of the canvas in px; 0 clears it. */
+  setBlur: (px: number) => void;
   comfortScale: () => number;
 }
 
 const HEAD_EULER = new Euler(0, 0, 0, 'YXZ');
 
-/** Sways, spins and lags worldRoot about the head, tightens fog, fades in the vignette and blacks out. Never touches the camera. */
-export function createBacEffects({ scene, worldRoot, vignette, blackout, comfortScale }: BacEffectsParts): BacEffects {
+/** Sways, spins and lags worldRoot about the head, tightens fog, fades in the vignette, blurs (haze in the headset) and blacks out. Never touches the camera. */
+export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, isPresenting, setBlur, comfortScale }: BacEffectsParts): BacEffects {
   let level = 0;
   const blackoutState = createBlackoutState();
   let timeS = 0;
@@ -52,10 +59,15 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, comfort
       pivot.copy(head.position);
       worldRoot.position.copy(pivot).sub(pivot.applyQuaternion(rotation));
 
+      const blur = blurAmount(level, timeS, comfortScale());
+      const headset = isPresenting();
+      setBlur(headset ? 0 : blur * BLUR_MAX_PX);
+      haze.opacity = headset ? blur * HAZE_MAX_OPACITY : 0;
       if (scene.fog instanceof Fog) {
         const { near, far } = fogRange(i);
-        scene.fog.near = near;
-        scene.fog.far = far;
+        const closeIn = headset ? blur : 0;
+        scene.fog.near = near + (HAZE_FOG_NEAR_M - near) * closeIn;
+        scene.fog.far = far + (HAZE_FOG_FAR_M - far) * closeIn;
       }
       vignette.opacity = vignetteOpacity(i);
       blackout.opacity = blackoutOpacity(blackoutState, dt, level, comfortScale(), Math.random);

@@ -1,5 +1,6 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry, type BufferGeometry, type Object3D } from 'three';
 import {
+  COLORS,
   LENS_PLANE_DISTANCE_M,
   LENS_PLANE_SIZE_M,
   VIGNETTE_DISTANCE_M,
@@ -26,3 +27,9 @@ export function addVignette(camera: Object3D): MeshBasicMaterial {
 export function addBlackout(camera: Object3D): MeshBasicMaterial {
   return addLensOverlay(camera, new PlaneGeometry(LENS_PLANE_SIZE_M, LENS_PLANE_SIZE_M), '#000', LENS_PLANE_DISTANCE_M, 1001);
 }
+
+/** A light grey plane over the whole view, between the vignette and the blackout: the headset's blur. */
+export function addHaze(camera: Object3D): MeshBasicMaterial {
+  return addLensOverlay(camera, new PlaneGeometry(LENS_PLANE_SIZE_M, LENS_PLANE_SIZE_M), COLORS.haze, LENS_PLANE_DISTANCE_M, 1000);
+}
+

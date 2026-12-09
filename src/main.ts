@@ -34,7 +34,7 @@ import type { GameContext } from './core/context';
 import { parseDeepLink } from './core/deeplink';
 import { createInput } from './core/input';
 import { createBacEffects } from './effects/bacEffects';
-import { addBlackout, addVignette } from './effects/vignette';
+import { addBlackout, addHaze, addVignette } from './effects/vignette';
 import { PhaseMachine } from './core/phases';
 import { createRunState } from './core/run';
 import './phases';
@@ -87,6 +87,11 @@ const bac = createBacEffects({
   worldRoot,
   vignette: addVignette(camera),
   blackout: addBlackout(camera),
+  haze: addHaze(camera),
+  isPresenting: () => renderer.xr.isPresenting,
+  setBlur: (px) => {
+    renderer.domElement.style.filter = px > 0 ? `blur(${px.toFixed(1)}px)` : '';
+  },
   comfortScale: () => (ctx.run.reducedEffects ? COMFORT_SCALE_REDUCED : COMFORT_SCALE_FULL),
 });
 bac.setLevel(run.targetBac);

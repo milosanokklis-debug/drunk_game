@@ -59,6 +59,14 @@ export const BLACKOUT_GAP_S = [13, 8] as const;
 export const BLACKOUT_GAP_JITTER_S = 2;
 export const BLACKOUT_LENGTH_S = [1.2, 1.9] as const;
 export const BLACKOUT_FADE_S = 0.25;
+/** Blur from BLUR_MIN_BAC up to full at MAX_BAC_FOR_INTENSITY, dipping by BLUR_WAVE_DEPTH in slow waves. Desktop: CSS blur up to BLUR_MAX_PX. Headset: grey haze up to HAZE_MAX_OPACITY and fog pulled in to HAZE_FOG_NEAR_M/HAZE_FOG_FAR_M. */
+export const BLUR_MIN_BAC = 0.08;
+export const BLUR_WAVE_HZ = 0.15;
+export const BLUR_WAVE_DEPTH = 0.6;
+export const BLUR_MAX_PX = 6;
+export const HAZE_MAX_OPACITY = 0.35;
+export const HAZE_FOG_NEAR_M = 0.5;
+export const HAZE_FOG_FAR_M = 12;
 export const LENS_PLANE_DISTANCE_M = 0.08;
 export const LENS_PLANE_SIZE_M = 1;
 export const STEER_LAG_TAU_S = 0.7;
@@ -124,6 +132,7 @@ export const COLORS = {
   page: '#f2f0e6',
   seat: '#25262b',
   cage: '#8a8f99',
+  haze: '#a4a9b3',
 } as const;
 
 /** Stop scene: car centres this far outside the road edge, cop car this far behind. */
