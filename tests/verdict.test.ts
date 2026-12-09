@@ -39,8 +39,8 @@ function setup(score: number, targetBac = 0.1) {
 }
 
 describe('verdict phase', () => {
-  it('breathalyzes a perfect sober run, reads 0.08 and arrests it', async () => {
-    const { ctx, goTo, play, message } = setup(100, 0.04);
+  it('breathalyzes a perfect run at BAC 0.08, reads 0.08 and arrests it', async () => {
+    const { ctx, goTo, play, message } = setup(100, 0.08);
     startLookAway(ctx, { x: 0, y: 0, z: 0 });
     verdictPhase.enter(ctx);
     expect(lookAwayActive()).toBe(false);
@@ -62,13 +62,17 @@ describe('verdict phase', () => {
     expect(arm.getObjectByName('breathalyzer')).toBeUndefined();
   });
 
-  it('reads 0.08 for a sober run at BAC 0', async () => {
-    const { ctx, message } = setup(100, 0);
+  it('releases a perfect run at BAC 0: reads 0.00, no arrest', async () => {
+    const { ctx, goTo, play, message, doorSlam } = setup(100, 0);
     verdictPhase.enter(ctx);
     await flush();
     await breathe(ctx);
-    expect(message.mock.calls.some(([text]) => String(text).includes('0.08'))).toBe(true);
-    expect(ctx.run.verdict).toBe('arrested');
+    const texts = message.mock.calls.map(([text]) => String(text));
+    expect(texts.some((t) => t.includes('0.00') && !t.includes('Over the limit'))).toBe(true);
+    expect(ctx.run.verdict).toBe('released');
+    expect(play.mock.calls).toEqual([['cop_thinking'], ['cop_released']]);
+    expect(goTo).toHaveBeenCalledExactlyOnceWith('results');
+    expect(doorSlam).not.toHaveBeenCalled();
     verdictPhase.exit(ctx);
   });
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { RunState } from '../src/core/run';
 import { createRunState } from '../src/core/run';
-import { verdictFor, weightedTotal } from '../src/phases/verdictLogic';
+import { breathalyzerReading, verdictFor, weightedTotal } from '../src/phases/verdictLogic';
 
-function run(scores: [number, number, number, number], lookAways = 0): RunState {
-  const r = createRunState(0.1, false);
+function run(scores: [number, number, number, number], lookAways = 0, bac = 0): RunState {
+  const r = createRunState(bac, false);
   const [d, o, f, t] = scores;
   r.scores = {
     drive: { value: d, detail: '' },
@@ -21,8 +21,20 @@ describe('verdict math', () => {
     expect(weightedTotal(run([100, 100, 100, 100]))).toBe(100);
   });
 
-  it('a perfect run with no look-aways is still arrested', () => {
-    expect(verdictFor(run([100, 100, 100, 100], 0))).toBe('arrested');
+  it('reads the real BAC', () => {
+    expect(breathalyzerReading(0)).toBe('0.00');
+  });
+
+  it('a perfect run at BAC 0 is released', () => {
+    expect(verdictFor(run([100, 100, 100, 100]))).toBe('released');
+  });
+
+  it('a perfect run at BAC 0.08 is arrested', () => {
+    expect(verdictFor(run([100, 100, 100, 100], 0, 0.08))).toBe('arrested');
+  });
+
+  it('score exactly 60 at BAC 0.05 is released', () => {
+    expect(verdictFor(run([60, 60, 60, 60], 0, 0.05))).toBe('released');
   });
 
   it('weights 20/35/35/10', () => {
@@ -44,7 +56,7 @@ describe('verdict math', () => {
     expect(weightedTotal(run([0, 0, 0, 0], 7))).toBe(0);
   });
 
-  it('a failing run is arrested', () => {
+  it('a failing run at BAC 0 is arrested', () => {
     expect(verdictFor(run([0, 0, 0, 0], 7))).toBe('arrested');
   });
 });
