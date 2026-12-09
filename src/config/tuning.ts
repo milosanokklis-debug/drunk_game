@@ -199,16 +199,15 @@ export const STOP_PLAYER_DISTANCE_M = 1.5;
 export const PULLOVER_FADE_MS = 800;
 export const PULLOVER_HOLD_MS = 2500;
 
-/** Question buttons: size, spacing, and how far BAC (up to QUESTION_MAX_BAC) shrinks, drifts and jitters them. */
+/** Question buttons: size, and how far BAC (up to QUESTION_MAX_BAC) shrinks them and speeds up their orbit. */
 export const QUESTION_MAX_BAC = 0.3;
 export const QUESTION_BUTTON_W_M = 0.6;
 export const QUESTION_BUTTON_H_M = 0.11;
-export const QUESTION_BUTTON_GAP_M = 0.15;
 export const QUESTION_SHRINK_MAX = 0.55;
-export const QUESTION_DRIFT_M = 0.12;
-export const QUESTION_DRIFT_HZ = 0.35;
-export const QUESTION_JITTER_M = 0.02;
-export const QUESTION_JITTER_HZ = 9;
+export const QUESTION_ORBIT_RX_M = 0.45;
+export const QUESTION_ORBIT_RY_M = 0.3;
+export const QUESTION_ORBIT_HZ = 0.12;
+export const QUESTION_ORBIT_BAC_SPEEDUP = 1;
 
 /** One-leg test: score = 100 - sway (RMS sideways offset, points per cm) - drops (head falls ONE_LEG_DROP_M below its max within the window). */
 export const ONE_LEG_DURATION_S = 30;
@@ -250,9 +249,6 @@ export const VERDICT_HOLD_MS = 1500;
 export const DOOR_SLAM_VOLUME = 0.5;
 export const DOOR_SLAM_S = 0.25;
 
-/** Garbling: share of letters touched at QUESTION_MAX_BAC, and how often labels are re-garbled. */
-export const GARBLE_MAX_RATIO = 0.4;
-export const GARBLE_INTERVAL_S = 0.5;
 
 /** Menus draw over the scene; subtitles draw over menus. */
 export const UI_RENDER_ORDER = 10;

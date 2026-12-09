@@ -1,9 +1,9 @@
 import {
-  QUESTION_DRIFT_HZ,
-  QUESTION_DRIFT_M,
-  QUESTION_JITTER_HZ,
-  QUESTION_JITTER_M,
   QUESTION_MAX_BAC,
+  QUESTION_ORBIT_BAC_SPEEDUP,
+  QUESTION_ORBIT_HZ,
+  QUESTION_ORBIT_RX_M,
+  QUESTION_ORBIT_RY_M,
   QUESTION_SHRINK_MAX,
 } from '../config/tuning';
 
@@ -14,19 +14,15 @@ export interface Offset {
 
 export interface ButtonDifficulty {
   scale: number;
-  drift: Offset;
-  jitter: Offset;
+  offset: Offset;
 }
 
-/** How button `index` is scaled and moved `t` seconds after it appeared; everything grows linearly with BAC. */
-export function buttonDifficulty(bac: number, index: number, t: number): ButtonDifficulty {
+/** Scale and position of button `index` (of `count`) `t` seconds after it appeared: it circles clockwise on an ellipse, faster and smaller with BAC. */
+export function buttonDifficulty(bac: number, index: number, t: number, count = 5): ButtonDifficulty {
   const k = Math.min(1, Math.max(0, bac / QUESTION_MAX_BAC));
-  const drift = 2 * Math.PI * QUESTION_DRIFT_HZ * t;
-  const jitter = 2 * Math.PI * QUESTION_JITTER_HZ * t;
-  const phase = index * 1.7;
+  const angle = (index * 2 * Math.PI) / count - 2 * Math.PI * QUESTION_ORBIT_HZ * (1 + k * QUESTION_ORBIT_BAC_SPEEDUP) * t;
   return {
     scale: 1 - k * QUESTION_SHRINK_MAX,
-    drift: { x: k * QUESTION_DRIFT_M * Math.sin(drift + phase), y: k * QUESTION_DRIFT_M * Math.cos(drift * 0.7 + phase * 1.3) },
-    jitter: { x: k * QUESTION_JITTER_M * Math.sin(jitter + phase * 2.1), y: k * QUESTION_JITTER_M * Math.sin(jitter * 1.3 + phase) },
+    offset: { x: QUESTION_ORBIT_RX_M * Math.cos(angle), y: QUESTION_ORBIT_RY_M * Math.sin(angle) },
   };
 }
