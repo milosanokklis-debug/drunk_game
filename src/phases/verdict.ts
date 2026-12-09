@@ -6,7 +6,7 @@ import type { LineId } from '../core/voice';
 import { stopLookAway } from '../services/lookAway';
 import { createBackSeat } from '../world/backSeat';
 import { block, lambert } from '../world/blocks';
-import { enterStop, leaveStop, placeRig, type StopView } from '../world/stopWorld';
+import { enterStop, faceCop, leaveStop, placeRig, type StopView } from '../world/stopWorld';
 import { breathalyzerReading, verdictFor } from './verdictLogic';
 
 const fade = new Mesh(new SphereGeometry(1, 8, 6), new MeshBasicMaterial({ color: '#000', side: BackSide, transparent: true, depthTest: false, fog: false }));
@@ -20,7 +20,7 @@ seat.position.set(400, 0, 400);
 /** Sitting on the bench facing the cage (-z), eyes below the roof. */
 const SEAT_VIEW: StopView = { x: 400, z: 400.1, yaw: 0 };
 const SEAT_RIG_Y = -0.45;
-const REACH_X = -1.4;
+const REACH_X = 1.4;
 
 const { w, h, d } = BREATHALYZER_SIZE_M;
 const breathalyzer = block(w, h, d, lambert(COLORS.badge), 0, BREATHALYZER_Y_M, 0);
@@ -79,6 +79,7 @@ export const verdictPhase: PhaseHandler = {
     slammed = false;
     stop = enterStop(ctx);
     placeRig(ctx, stop.copFront);
+    faceCop(stop, stop.copFront);
     say(ctx, 'cop_thinking').then(() => {
       stage = 'breath';
       elapsedMs = 0;
