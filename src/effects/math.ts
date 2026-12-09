@@ -52,8 +52,9 @@ export function spinRoll(timeS: number, intensity: number): number {
   return crazy(intensity) * SPIN_ROLL_RAD * Math.sin(SPIN_ROLL_RATE_RAD_S * timeS);
 }
 
-/** Blur shows in every phase but the menu. */
-export const blurEnabledFor = (phase: Phase | null): boolean => phase !== 'menu';
+/** Blur and blackout show only while driving and being tested: not in the menu, crashed, results or the verdict cutscene. */
+export const effectsEnabledFor = (phase: Phase | null, inCutscene: boolean): boolean =>
+  phase !== 'menu' && phase !== 'crashed' && phase !== 'results' && !(phase === 'verdict' && inCutscene);
 
 const wrap = (angle: number) => angle - TAU * Math.round(angle / TAU);
 
