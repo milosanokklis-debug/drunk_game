@@ -27,12 +27,15 @@ describe('oneLegScore', () => {
     const steady = oneLegScore(record(() => 0), YAW).value;
     const sway = oneLegScore(record((t) => 0.15 * Math.sin(2 * Math.PI * 0.5 * t)), YAW);
     expect(sway.value).toBeLessThan(steady - 25);
-    expect(sway.detail).toMatch(/sway/);
+    expect(sway.detail).toMatch(/moved/);
   });
 
-  it('ignores sway along the forward axis', () => {
-    const forward = record(() => 0).map((s) => ({ ...s, x: s.x - Math.sin(YAW) * 0.15 * Math.sin(s.t), z: s.z - Math.cos(YAW) * 0.15 * Math.sin(s.t) }));
-    expect(oneLegScore(forward, YAW).value).toBeGreaterThanOrEqual(90);
+  it('counts movement along the forward axis', () => {
+    const steady = oneLegScore(record(() => 0), YAW).value;
+    const forward = record(() => 0).map((s) => ({ ...s, x: s.x - Math.sin(YAW) * 0.15 * Math.sin(Math.PI * s.t), z: s.z - Math.cos(YAW) * 0.15 * Math.sin(Math.PI * s.t) }));
+    const result = oneLegScore(forward, YAW);
+    expect(result.value).toBeLessThan(steady - 25);
+    expect(result.detail).toMatch(/moved/);
   });
 
   it('counts two 12 cm drops but not 5 cm dips', () => {
