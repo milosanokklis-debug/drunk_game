@@ -1,4 +1,4 @@
-import { Group } from 'three';
+import { Group, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { BREATHALYZER_HOLD_S, VERDICT_FADE_MS, VERDICT_HOLD_MS } from '../src/config/tuning';
 import type { GameContext } from '../src/core/context';
@@ -123,5 +123,21 @@ describe('verdict phase', () => {
     verdictPhase.exit(ctx);
     expect(ctx.rig.children).toHaveLength(0);
     expect(ctx.rig.position.y).toBe(0);
+  });
+});
+
+describe('verdict phase breathalyzer', () => {
+  it('is held out toward the player', async () => {
+    const { ctx } = setup(100, 0.08);
+    verdictPhase.enter(ctx);
+    await flush();
+    const w = enterStop(ctx);
+    const cop = w.stop.cop.group;
+    cop.updateMatrixWorld(true);
+    const dev = cop.getObjectByName('breathalyzer')!.getWorldPosition(new Vector3());
+    const player = new Vector3(w.copFront.x, 0, w.copFront.z);
+    const shoulder = w.stop.cop.nodes.rightArm.getWorldPosition(new Vector3());
+    expect(Math.hypot(dev.x - player.x, dev.z - player.z)).toBeLessThan(Math.hypot(shoulder.x - player.x, shoulder.z - player.z));
+    verdictPhase.exit(ctx);
   });
 });
