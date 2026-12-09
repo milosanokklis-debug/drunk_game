@@ -157,8 +157,13 @@ export const DRIVE_AUTO_STOP_S = 25;
 export const DRIVE_MAX_S = 30;
 /** Further than this from the centreline counts as a crash. */
 export const DRIVE_CRASH_OFF_ROAD_M = 12;
-/** Sideways speed across the road at full steer; the car follows the road's bends by itself. */
-export const DRIVE_STEER_LATERAL_MS = 4;
+/** Yaw rate at full steer and cruise speed (the tightest bend needs about 1 rad/s); the pull to one side at full intensity. */
+export const DRIVE_YAW_RATE_RAD_S = 1.4;
+export const DRIVE_PULL_RAD_S = 0.15;
+/** Auto pull-over: aims this far ahead along the road at the stop lane. */
+export const DRIVE_AUTO_AIM_M = 10;
+/** The brake acts this late at full intensity. */
+export const DRIVE_BRAKE_DELAY_MAX_S = 0.6;
 export const DRIVE_BRAKE_DECEL_MS2 = 6;
 export const DRIVE_BRAKE_THRESHOLD = 0.3;
 export const DRIVE_CAR_RADIUS_M = 0.9;

@@ -13,6 +13,8 @@ export interface Road {
   isOffRoad(x: number, z: number, margin?: number): boolean;
   /** Lateral distance from (x, z) to the nearest centreline point. */
   distanceTo(x: number, z: number): number;
+  /** Road position s of the centreline point nearest (x, z). */
+  nearestS(x: number, z: number): number;
 }
 
 interface Segment extends RoadPoint {
@@ -55,18 +57,29 @@ export function roadCenterAt(s: number): RoadPoint {
 const sampleCount = Math.ceil(roadLength);
 const samples = Array.from({ length: sampleCount + 1 }, (_, i) => roadCenterAt((roadLength * i) / sampleCount));
 
-/** Distance from (x, z) to the centreline polyline sampled at most 1 m apart (chord error under 2 cm). */
-export function distanceToRoad(x: number, z: number): number {
-  let best = Infinity;
+const sampleStep = roadLength / sampleCount;
+
+/** Nearest point on the centreline polyline sampled at most 1 m apart (chord error under 2 cm): its distance and s. */
+function nearestOnRoad(x: number, z: number): { distance: number; s: number } {
+  let best = { distance: Infinity, s: 0 };
   for (let i = 1; i < samples.length; i++) {
     const a = samples[i - 1]!;
     const b = samples[i]!;
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
-    best = Math.min(best, Math.hypot(x - a.x - dx * t, z - a.z - dz * t));
+    const distance = Math.hypot(x - a.x - dx * t, z - a.z - dz * t);
+    if (distance < best.distance) best = { distance, s: (i - 1 + t) * sampleStep };
   }
   return best;
+}
+
+export function distanceToRoad(x: number, z: number): number {
+  return nearestOnRoad(x, z).distance;
+}
+
+export function nearestRoadS(x: number, z: number): number {
+  return nearestOnRoad(x, z).s;
 }
 
 /** True when (x, z) is further than half the road width plus `margin` from the centreline, or is not a number. */
@@ -75,5 +88,5 @@ export function isOffRoad(x: number, z: number, margin = 0): boolean {
 }
 
 export function createRoad(): Road {
-  return { length: roadLength, centerAt: roadCenterAt, isOffRoad, distanceTo: distanceToRoad };
+  return { length: roadLength, centerAt: roadCenterAt, isOffRoad, distanceTo: distanceToRoad, nearestS: nearestRoadS };
 }
