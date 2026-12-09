@@ -143,4 +143,24 @@ describe('real BacEffects (step 3)', () => {
     expect(setBlur.mock.lastCall![0]).toBe(0);
     expect(haze.opacity).toBe(0);
   });
+
+  it('blur shows only while enabled', () => {
+    const { bac, setBlur, haze, run } = setup(1, true);
+    bac.setLevel(0.3);
+    bac.setBlurEnabled(false);
+    run(3);
+    expect(setBlur).toHaveBeenLastCalledWith(0);
+    expect(haze.opacity).toBe(0);
+    bac.setBlurEnabled(true);
+    run(1);
+    expect(haze.opacity).toBeGreaterThan(0);
+  });
+
+  it('desktop blur reaches above 0 at the pulse peak when enabled', () => {
+    const { bac, setBlur, run } = setup();
+    bac.setLevel(0.3);
+    bac.setBlurEnabled(true);
+    run(3);
+    expect(Math.max(...setBlur.mock.calls.map(([px]) => px))).toBeGreaterThan(0);
+  });
 });

@@ -7,6 +7,8 @@ export interface BacEffects {
   intensity(): number;
   /** Moves worldRoot (never the camera); `dt` in seconds. */
   update(dt: number, input: Input): void;
+  /** Blur (and the headset haze) shows only while enabled. */
+  setBlurEnabled(enabled: boolean): void;
 }
 
 export function intensityFor(bac: number, comfortScale: number): number {
@@ -22,5 +24,6 @@ export function createPlaceholderBac(comfortScale: () => number): BacEffects {
     },
     intensity: () => intensityFor(level, comfortScale()),
     update() {},
+    setBlurEnabled() {},
   };
 }

@@ -5,8 +5,9 @@ import {
   BLACKOUT_LENGTH_S,
   BLACKOUT_MIN_BAC,
   BLUR_MIN_BAC,
-  BLUR_WAVE_DEPTH,
-  BLUR_WAVE_HZ,
+  BLUR_HOLD_S,
+  BLUR_PERIOD_S,
+  BLUR_RAMP_S,
   FOG_FAR_M,
   FOG_FAR_MAX_M,
   FOG_NEAR_M,
@@ -96,9 +97,10 @@ export function blackoutOpacity(state: BlackoutState, dt: number, bac: number, c
   return Math.min(1, state.inS / BLACKOUT_FADE_S, (length - state.inS) / BLACKOUT_FADE_S);
 }
 
-/** How blurry the view is (0..1): 0 up to BLUR_MIN_BAC, rising to 1 at MAX_BAC_FOR_INTENSITY, in slow waves, times the comfort scale. */
+/** How blurry the view is (0..1): 0 up to BLUR_MIN_BAC, rising to 1 at MAX_BAC_FOR_INTENSITY, pulsing in and out, times the comfort scale. */
 export function blurAmount(bac: number, timeS: number, comfort: number): number {
   const k = Math.min(1, Math.max(0, (bac - BLUR_MIN_BAC) / (MAX_BAC_FOR_INTENSITY - BLUR_MIN_BAC)));
-  const dip = BLUR_WAVE_DEPTH * (0.5 + 0.5 * Math.sin(TAU * BLUR_WAVE_HZ * timeS));
-  return k * (1 - dip) * comfort;
+  const t = timeS % BLUR_PERIOD_S;
+  const pulse = Math.max(0, Math.min(1, t / BLUR_RAMP_S, (2 * BLUR_RAMP_S + BLUR_HOLD_S - t) / BLUR_RAMP_S));
+  return k * pulse * comfort;
 }

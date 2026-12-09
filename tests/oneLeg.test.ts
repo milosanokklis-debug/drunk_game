@@ -17,6 +17,7 @@ const flush = async () => {
 
 function setup() {
   const goTo = vi.fn<(phase: Phase) => void>();
+  const clear = vi.fn();
   const play = vi.fn((_id: string) => Promise.resolve());
   const ctx = {
     worldRoot: new Group(),
@@ -27,10 +28,10 @@ function setup() {
       headPose: () => ({ position: new Vector3(0, 1.6, 0), quaternion: new Quaternion() }),
       headForward: () => new Vector3(0, 0, -1),
     },
-    ui: { show: (_r: Object3D) => {}, message() {}, subtitle() {}, clear() {} },
+    ui: { show: (_r: Object3D) => {}, message() {}, subtitle() {}, clear },
     goTo,
   } as unknown as GameContext;
-  return { ctx, goTo, play };
+  return { ctx, goTo, play, clear };
 }
 
 describe('one-leg phase', () => {
@@ -53,6 +54,18 @@ describe('one-leg phase', () => {
     expect(play).toHaveBeenCalledWith('cop_one_leg_done');
     await flush();
     expect(goTo).toHaveBeenCalledExactlyOnceWith('test-finger');
+    oneLegPhase.exit(ctx);
+  });
+
+  it('clears the message once after 5 s and keeps the test running', async () => {
+    const { ctx, clear } = setup();
+    oneLegPhase.enter(ctx);
+    await flush();
+    for (let i = 0; i < 49; i++) oneLegPhase.update(0.1, ctx);
+    expect(clear).not.toHaveBeenCalled();
+    for (let i = 0; i < 20; i++) oneLegPhase.update(0.1, ctx);
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(ctx.run.scores['test-one-leg']).toBeUndefined();
     oneLegPhase.exit(ctx);
   });
 });
