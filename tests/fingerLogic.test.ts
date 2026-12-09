@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fingerScore, ballPath, type FingerFrame } from '../src/phases/fingerLogic';
+import { FINGER_BALL_M } from '../src/config/tuning';
+import { fingerScore, ballPath, fingerSpeedFactor, type FingerFrame } from '../src/phases/fingerLogic';
 
 const head = { x: 0, y: 1.6, z: 0 };
 const dirTo = (p: { x: number; y: number; z: number }) => ({ x: p.x - head.x, y: p.y - head.y, z: p.z - head.z });
@@ -40,5 +41,18 @@ describe('fingerScore', () => {
 
   it('scores 0 with no frames', () => {
     expect(fingerScore([]).value).toBe(0);
+  });
+});
+
+describe('fingerSpeedFactor', () => {
+  it('rises with BAC and caps at max BAC', () => {
+    expect(fingerSpeedFactor(0)).toBe(1);
+    expect(fingerSpeedFactor(0.3)).toBeCloseTo(2.5);
+    expect(fingerSpeedFactor(0.15)).toBeGreaterThan(1);
+    expect(fingerSpeedFactor(0.15)).toBeLessThan(2.5);
+    expect(fingerSpeedFactor(0.5)).toBe(fingerSpeedFactor(0.3));
+  });
+  it('keeps the ball small', () => {
+    expect(FINGER_BALL_M).toBeLessThanOrEqual(0.05);
   });
 });
