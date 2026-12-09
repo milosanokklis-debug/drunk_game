@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD } from '../src/config/tuning';
 import { intensityFor } from '../src/core/bac';
-import { blackoutOpacity, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
+import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
 
 const STEPS = Array.from({ length: 11 }, (_, i) => i / 10);
 const T = 2.3;
@@ -108,6 +108,24 @@ describe('blackouts', () => {
     const reduced = blackouts(0.3, 0.5).lengths;
     expect(reduced.length).toBeGreaterThan(0);
     expect(Math.max(...reduced)).toBeLessThan(Math.min(...full));
+  });
+});
+
+describe('blurAmount', () => {
+  it('is 0 below the legal limit and grows with BAC', () => {
+    expect(blurAmount(0.06, 3, 1)).toBe(0);
+    expect(blurAmount(0.1, 3, 1)).toBeGreaterThan(0);
+    for (const t of [0, 1.7, 4.2]) expect(blurAmount(0.3, t, 1)).toBeGreaterThan(blurAmount(0.15, t, 1));
+    expect(blurAmount(0.3, 3, 1)).toBeLessThanOrEqual(1);
+  });
+
+  it('comes in waves', () => {
+    const values = Array.from({ length: 100 }, (_, k) => blurAmount(0.3, k * 0.1, 1));
+    expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.2);
+  });
+
+  it('is lighter with reduced effects', () => {
+    expect(blurAmount(0.3, 3, 0.5)).toBeCloseTo(blurAmount(0.3, 3, 1) / 2);
   });
 });
 
