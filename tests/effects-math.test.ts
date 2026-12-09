@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FOG_FAR_M, FOG_NEAR_M } from '../src/config/tuning';
+import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD } from '../src/config/tuning';
 import { intensityFor } from '../src/core/bac';
 import { fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
 
@@ -36,8 +36,23 @@ describe('effect math', () => {
   });
 
   it('headLag is capped and followAngle trails the head the short way round', () => {
-    expect(Math.abs(headLag(0, 3, 1))).toBeLessThan(1);
+    expect(Math.abs(headLag(0, 3, 1))).toBeCloseTo(HEAD_LAG_MAX_RAD);
     const next = followAngle(3.1, -3.1, 0.016);
     expect(next).toBeGreaterThan(3.1);
+  });
+
+  const peakRoll = (intensity: number) => {
+    let peak = 0;
+    for (let t = 0; t <= 10; t += 0.01) peak = Math.max(peak, Math.abs(swayRoll(t, intensity)));
+    return peak;
+  };
+
+  it('sways about twice as much: at least 0.13 rad at full, more at BAC 0.20 than the old full 0.07', () => {
+    expect(peakRoll(1)).toBeGreaterThanOrEqual(0.13);
+    expect(peakRoll(intensityFor(0.2, 1))).toBeGreaterThan(0.07);
+  });
+
+  it('head lag trails up to about twice as far as before (0.5 rad)', () => {
+    expect(HEAD_LAG_MAX_RAD).toBeGreaterThanOrEqual(0.9);
   });
 });
