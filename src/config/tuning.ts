@@ -41,9 +41,12 @@ export const FOG_FAR_M = 120;
 export const MAX_FRAME_DT_S = 0.1;
 
 export const SWAY_ROLL_RAD = 0.14;
-export const SWAY_PITCH_RAD = 0.08;
+export const SWAY_PITCH_RAD = 0.16;
 export const SWAY_HZ = 0.22;
-export const SPIN_YAW_RAD = 0.2;
+export const SPIN_YAW_RAD = 0.4;
+/** Above CRAZY_BAC, pitch and yaw amplitude grows CRAZY_GAIN times faster with BAC (no jump at CRAZY_BAC). */
+export const CRAZY_BAC = 0.2;
+export const CRAZY_GAIN = 2.5;
 export const SPIN_RATE_RAD_S = 0.45;
 export const HEAD_LAG_TAU_S = 0.7;
 export const HEAD_LAG_MAX_RAD = 1;
@@ -64,13 +67,15 @@ export const BLUR_MIN_BAC = 0.04;
 export const BLUR_PERIOD_S = 8;
 export const BLUR_RAMP_S = 2;
 export const BLUR_HOLD_S = 3;
-export const BLUR_FLOOR = 0.5;
-export const BLUR_MAX_PX = 14;
+export const BLUR_FLOOR = 0.8;
+export const BLUR_MAX_PX = 30;
+/** Blur grows as the linear ramp to this power, so it is strong early. */
+export const BLUR_CURVE = 0.35;
 /** Cop car headlights: warm white spots, subtle so they do not blind. */
 export const COP_HEADLIGHT_INTENSITY = 25;
 export const COP_HEADLIGHT_RANGE_M = 14;
 export const COP_HEADLIGHT_ANGLE_RAD = 0.5;
-export const HAZE_MAX_OPACITY = 0.6;
+export const HAZE_MAX_OPACITY = 0.8;
 export const HAZE_FOG_NEAR_M = 0.5;
 export const HAZE_FOG_FAR_M = 12;
 export const LENS_PLANE_DISTANCE_M = 0.08;

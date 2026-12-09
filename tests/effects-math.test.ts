@@ -8,8 +8,6 @@ const T = 2.3;
 
 const linear: Record<string, (i: number) => number> = {
   swayRoll: (i) => swayRoll(T, i),
-  swayPitch: (i) => swayPitch(T, i),
-  spinYaw: (i) => spinYaw(T, i),
   headLag: (i) => headLag(0.2, 0.5, i),
   vignette: vignetteOpacity,
   fogNearReduction: (i) => FOG_NEAR_M - fogRange(i).near,
@@ -25,6 +23,36 @@ describe('effect math', () => {
       expect(Math.abs(fn(0.5))).toBeCloseTo(Math.abs(fn(1)) / 2);
     });
   }
+
+  for (const [name, fn] of [['swayPitch', (i: number) => swayPitch(T, i)], ['spinYaw', (i: number) => spinYaw(T, i)]] as const) {
+    it(`${name}: zero at intensity 0 and never decreases`, () => {
+      expect(fn(0)).toBeCloseTo(0);
+      const mags = STEPS.map((i) => Math.abs(fn(i)));
+      mags.forEach((m, k) => k > 0 && expect(m).toBeGreaterThanOrEqual(mags[k - 1]!));
+    });
+  }
+
+  const peak = (fn: (t: number, i: number) => number, bac: number) => {
+    let p = 0;
+    for (let t = 0; t <= 60; t += 0.01) p = Math.max(p, Math.abs(fn(t, intensityFor(bac, 1))));
+    return p;
+  };
+
+  for (const [name, fn] of [['swayPitch', swayPitch], ['spinYaw', spinYaw]] as const) {
+    it(`${name}: BAC 0.25 peaks at least 2x BAC 0.15, and is continuous at 0.20`, () => {
+      expect(peak(fn, 0.25)).toBeGreaterThanOrEqual(2 * peak(fn, 0.15));
+      expect(peak(fn, 0.2001)).toBeCloseTo(peak(fn, 0.2), 1);
+      expect(Math.abs(peak(fn, 0.2001) / peak(fn, 0.2) - 1)).toBeLessThan(0.02);
+    });
+  }
+
+  it('blur is strong early: BAC 0.12 at least 0.5 all period; BAC 0.3 within 0.7..1', () => {
+    for (let t = 0; t <= 8; t += 0.05) {
+      expect(blurAmount(0.12, t, 1)).toBeGreaterThanOrEqual(0.5);
+      expect(blurAmount(0.3, t, 1)).toBeGreaterThan(0.7);
+      expect(blurAmount(0.3, t, 1)).toBeLessThanOrEqual(1);
+    }
+  });
 
   it('fog is the default at intensity 0 and tighter at 1', () => {
     expect(fogRange(0)).toEqual({ near: FOG_NEAR_M, far: FOG_FAR_M });
@@ -121,7 +149,7 @@ describe('blurAmount', () => {
 
   it('pulses in and out', () => {
     const values = Array.from({ length: 100 }, (_, k) => blurAmount(0.3, k * 0.1, 1));
-    expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.2);
+    expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.1);
   });
 
   it('is lighter with reduced effects', () => {
@@ -136,9 +164,9 @@ describe('blurAmount pulse', () => {
     expect(Math.min(...values)).toBeGreaterThan(0);
   });
 
-  it('at BAC 0.16 stays blurry across the period and peaks well above the minimum', () => {
+  it('at BAC 0.16 stays blurry across the period and still pulses', () => {
     const values = Array.from({ length: 32 }, (_, k) => blurAmount(0.16, k * 0.25, 1));
     expect(Math.min(...values)).toBeGreaterThan(0);
-    expect(Math.max(...values)).toBeGreaterThanOrEqual(2 * Math.min(...values));
+    expect(Math.max(...values)).toBeGreaterThan(1.1 * Math.min(...values));
   });
 });
