@@ -17,6 +17,7 @@ export class Button extends CanvasPlane {
   }
 
   setLabel(label: string): void {
+    if (label === this.label) return;
     this.label = label;
     this.redraw();
   }

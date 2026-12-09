@@ -18,14 +18,14 @@ const flush = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 };
 
-function setup() {
+function setup(bac = 0.08) {
   const goTo = vi.fn<(phase: Phase) => void>();
   const play = vi.fn((_id: string) => Promise.resolve());
   let root: Object3D | null = null;
   const ctx = {
     worldRoot: new Group(),
     rig: new Group(),
-    run: createRunState(0.08, false),
+    run: createRunState(bac, false),
     voice: { play },
     ui: { show: (r: Object3D) => (root = r), message() {}, subtitle() {}, clear() {} },
     goTo,
@@ -37,7 +37,7 @@ describe('reading phase', () => {
   it('plays the instruction, then shows a clipboard of words with a Done button', async () => {
     stopLookAway();
     const lines = vi.spyOn(Panel.prototype, 'setLines');
-    const { ctx, play, root } = setup();
+    const { ctx, play, root } = setup(0);
     readingPhase.enter(ctx);
     expect(play).toHaveBeenCalledWith('cop_reading_instr');
     expect(lookAwayActive()).toBe(true);
@@ -64,5 +64,28 @@ describe('reading phase', () => {
     expect(ctx.run.scores['test-reading']?.value).toBe(50);
     expect(goTo).toHaveBeenCalledExactlyOnceWith('verdict');
     expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it('garbles the words and sways the clipboard at high BAC, not at 0', async () => {
+    const lines = vi.spyOn(Panel.prototype, 'setLines');
+    const first = (bac: number) => {
+      const s = setup(bac);
+      readingPhase.enter(s.ctx);
+      return s;
+    };
+    const drunk = first(0.2);
+    await flush();
+    const shown = lines.mock.calls.at(-1)![0].slice(1).join(' ').split(' ');
+    expect(shown.some((w) => !WORDS.includes(w))).toBe(true);
+    const before = drunk.root()!.position.clone();
+    readingPhase.update(1, drunk.ctx);
+    expect(drunk.root()!.position.equals(before)).toBe(false);
+    readingPhase.exit(drunk.ctx);
+    const sober = first(0);
+    await flush();
+    readingPhase.update(1, sober.ctx);
+    expect(sober.root()!.position.length()).toBe(0);
+    lines.mockRestore();
+    readingPhase.exit(sober.ctx);
   });
 });
