@@ -1,5 +1,5 @@
 import { BackSide, Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
-import { BREATHALYZER_HOLD_S, BREATHALYZER_SIZE_M, BREATHALYZER_Y_M, COLORS, EYE_HEIGHT_M, VERDICT_FADE_MS, VERDICT_HOLD_MS } from '../config/tuning';
+import { BREATHALYZER_HOLD_S, BREATHALYZER_LIMIT, BREATHALYZER_SIZE_M, BREATHALYZER_Y_M, COLORS, EYE_HEIGHT_M, VERDICT_FADE_MS, VERDICT_HOLD_MS } from '../config/tuning';
 import type { GameContext } from '../core/context';
 import type { PhaseHandler } from '../core/phases';
 import type { LineId } from '../core/voice';
@@ -29,7 +29,7 @@ breathalyzer.name = 'breathalyzer';
 const F = VERDICT_FADE_MS;
 const H = VERDICT_HOLD_MS;
 
-type Stage = 'thinking' | 'breath' | 'reach' | 'cutscene';
+type Stage = 'thinking' | 'breath' | 'released' | 'reach' | 'cutscene';
 let stage: Stage;
 let elapsedMs = 0;
 let totalS = 0;
@@ -43,14 +43,23 @@ function say(ctx: GameContext, id: LineId): Promise<void> {
 
 const HOLD_MS = BREATHALYZER_HOLD_S * 1000;
 
-/** Shows the reading after one hold, then after another arrests and starts the cutscene. */
+/** Shows the reading after one hold, then after another releases or arrests (cutscene). */
 function breathe(dt: number, ctx: GameContext): void {
   const before = elapsedMs;
   elapsedMs += dt * 1000;
-  if (before < HOLD_MS && elapsedMs >= HOLD_MS) ctx.ui.message(`Reading: ${breathalyzerReading(ctx.run.targetBac)}. Over the limit.`);
+  if (before < HOLD_MS && elapsedMs >= HOLD_MS) {
+    const over = Number(breathalyzerReading(ctx.run.targetBac)) >= BREATHALYZER_LIMIT;
+    ctx.ui.message(`Reading: ${breathalyzerReading(ctx.run.targetBac)}.${over ? ' Over the limit.' : ''}`);
+  }
   if (elapsedMs < 2 * HOLD_MS) return;
-  stage = 'reach';
   ctx.run.verdict = verdictFor(ctx.run);
+  if (ctx.run.verdict === 'released') {
+    stage = 'released';
+    ctx.ui.message("You're good to go");
+    say(ctx, 'cop_released').then(() => ctx.goTo('results'));
+    return;
+  }
+  stage = 'reach';
   say(ctx, 'cop_arrested').then(() => {
     stage = 'cutscene';
     elapsedMs = 0;
@@ -59,7 +68,7 @@ function breathe(dt: number, ctx: GameContext): void {
   });
 }
 
-/** Cop pauses, breathalyzes the player and always arrests: fade into the back seat. */
+/** Cop pauses and breathalyzes the player; released ends on the road, arrested fades into the back seat. */
 export const verdictPhase: PhaseHandler = {
   enter(ctx) {
     stopLookAway();

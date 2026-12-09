@@ -230,11 +230,12 @@ export const READING_PANEL_H_M = 1;
 export const READING_DONE_W_M = 0.4;
 export const READING_DONE_H_M = 0.11;
 
-/** Verdict: weighted total of the four scores minus a capped look-away penalty (shown on results); every run is arrested. */
+/** Verdict: weighted total of the four scores minus a capped look-away penalty (shown on results); below VERDICT_ARREST_BELOW is arrested. */
 export const VERDICT_WEIGHTS = { drive: 0.2, 'test-one-leg': 0.35, 'test-finger': 0.35, 'test-reading': 0.1 } as const;
-/** Breathalyzer: each message holds this long; the reading is the target BAC, never below the legal limit. */
+export const VERDICT_ARREST_BELOW = 60;
+/** Breathalyzer: each message holds this long; the reading is the target BAC, and 0.08 or more is arrested. */
 export const BREATHALYZER_HOLD_S = 2.5;
-export const BREATHALYZER_MIN_READING = 0.08;
+export const BREATHALYZER_LIMIT = 0.08;
 export const BREATHALYZER_SIZE_M = { w: 0.06, h: 0.14, d: 0.04 } as const;
 /** Below the right shoulder pivot, just past the glove centre (-0.68). */
 export const BREATHALYZER_Y_M = -0.8;
