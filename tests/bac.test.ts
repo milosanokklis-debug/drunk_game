@@ -116,6 +116,16 @@ describe('real BacEffects (step 3)', () => {
     }
   });
 
+  it('never blacks out while blackout is disabled, even at BAC 0.30', () => {
+    const { bac, run, blackout } = setup();
+    bac.setLevel(0.3);
+    bac.setBlackoutEnabled(false);
+    for (let k = 0; k < 400; k++) {
+      run(0.1);
+      expect(blackout.opacity).toBe(0);
+    }
+  });
+
   it('blurs the canvas on desktop at BAC 0.30, with no haze', () => {
     const { bac, run, setBlur, haze } = setup();
     bac.setLevel(0.3);

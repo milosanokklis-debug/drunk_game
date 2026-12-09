@@ -9,6 +9,7 @@ export interface BacEffects {
   update(dt: number, input: Input): void;
   /** Blur (and the headset haze) shows only while enabled. */
   setBlurEnabled(enabled: boolean): void;
+  setBlackoutEnabled(enabled: boolean): void;
 }
 
 export function intensityFor(bac: number, comfortScale: number): number {
@@ -25,5 +26,6 @@ export function createPlaceholderBac(comfortScale: () => number): BacEffects {
     intensity: () => intensityFor(level, comfortScale()),
     update() {},
     setBlurEnabled() {},
+    setBlackoutEnabled() {},
   };
 }
