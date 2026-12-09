@@ -1,4 +1,4 @@
-import { Mesh, MeshBasicMaterial } from 'three';
+import { Mesh, MeshBasicMaterial, SpotLight } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createCopCar } from '../src/world/copCar';
 import { createPlayerCar } from '../src/world/playerCar';
@@ -44,5 +44,15 @@ describe('cars (step 3)', () => {
     const before = lightState(two.group);
     one.setLights(0.3);
     expect(lightState(two.group)).toEqual(before);
+  });
+
+  it('cop car has two forward-pointing headlight spots', () => {
+    const { group } = createCopCar();
+    for (const name of ['copHeadlightL', 'copHeadlightR']) {
+      const spot = group.getObjectByName(name) as SpotLight;
+      expect(spot).toBeInstanceOf(SpotLight);
+      expect(spot.castShadow).toBe(false);
+      expect(spot.target.position.z).toBeLessThan(spot.position.z);
+    }
   });
 });

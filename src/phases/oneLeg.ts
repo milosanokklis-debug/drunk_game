@@ -1,5 +1,5 @@
 import { Euler } from 'three';
-import { ONE_LEG_DURATION_S } from '../config/tuning';
+import { ONE_LEG_DURATION_S, ONE_LEG_MESSAGE_S } from '../config/tuning';
 import type { PhaseHandler } from '../core/phases';
 import { startLookAway } from '../services/lookAway';
 import { enterStop, leaveStop, placeRig } from '../world/stopWorld';
@@ -10,6 +10,7 @@ let samples: PoseSample[] = [];
 let elapsed = 0;
 let running = false;
 let finished = false;
+let messageUp = true;
 const euler = new Euler(0, 0, 0, 'YXZ');
 
 /** Stand on one leg for ONE_LEG_DURATION_S after the instruction; the head's sway and drops are scored. */
@@ -19,6 +20,7 @@ export const oneLegPhase: PhaseHandler = {
     elapsed = 0;
     running = false;
     finished = false;
+    messageUp = true;
     stop = enterStop(ctx);
     placeRig(ctx, stop.copFront);
     startLookAway(ctx, stop.copPos);
@@ -32,6 +34,10 @@ export const oneLegPhase: PhaseHandler = {
     stop.stop.copCar.setLights(elapsed);
     if (!running || finished) return;
     elapsed += dt;
+    if (messageUp && elapsed >= ONE_LEG_MESSAGE_S) {
+      messageUp = false;
+      ctx.ui.clear();
+    }
     const { position, quaternion } = ctx.input.headPose();
     euler.setFromQuaternion(quaternion);
     samples.push({ t: elapsed, x: position.x, y: position.y, z: position.z, yaw: euler.y, pitch: euler.x });

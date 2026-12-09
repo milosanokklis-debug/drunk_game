@@ -115,16 +115,25 @@ describe('blurAmount', () => {
   it('is 0 below the legal limit and grows with BAC', () => {
     expect(blurAmount(0.06, 3, 1)).toBe(0);
     expect(blurAmount(0.1, 3, 1)).toBeGreaterThan(0);
-    for (const t of [0, 1.7, 4.2]) expect(blurAmount(0.3, t, 1)).toBeGreaterThan(blurAmount(0.15, t, 1));
+    for (const t of [1, 2.5, 4.5]) expect(blurAmount(0.3, t, 1)).toBeGreaterThan(blurAmount(0.15, t, 1));
     expect(blurAmount(0.3, 3, 1)).toBeLessThanOrEqual(1);
   });
 
-  it('comes in waves', () => {
+  it('pulses in and out', () => {
     const values = Array.from({ length: 100 }, (_, k) => blurAmount(0.3, k * 0.1, 1));
     expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.2);
   });
 
   it('is lighter with reduced effects', () => {
     expect(blurAmount(0.3, 3, 0.5)).toBeCloseTo(blurAmount(0.3, 3, 1) / 2);
+  });
+});
+
+describe('blurAmount pulse', () => {
+  it('rises to a peak and falls to 0, clear for at least a quarter of the period', () => {
+    const values = Array.from({ length: 80 }, (_, k) => blurAmount(0.3, k * 0.1, 1));
+    expect(Math.max(...values)).toBeCloseTo(1);
+    expect(values.filter((v) => v === 0).length).toBeGreaterThanOrEqual(20);
+    expect(blurAmount(0.3, 8, 1)).toBe(0);
   });
 });

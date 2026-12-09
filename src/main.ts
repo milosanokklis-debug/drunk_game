@@ -153,6 +153,7 @@ renderer.setAnimationLoop((time) => {
   machine.update(dt);
   updateGallery?.(dt);
   tickLookAway(dt, ctx);
+  bac.setBlurEnabled(machine.current === 'drive');
   bac.update(dt, input);
   ui.update(input);
   renderer.render(scene, camera);

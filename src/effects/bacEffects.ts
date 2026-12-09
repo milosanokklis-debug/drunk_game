@@ -24,6 +24,7 @@ const HEAD_EULER = new Euler(0, 0, 0, 'YXZ');
 /** Sways, spins and lags worldRoot about the head, tightens fog, fades in the vignette, blurs (haze in the headset) and blacks out. Never touches the camera. */
 export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, isPresenting, setBlur, comfortScale }: BacEffectsParts): BacEffects {
   let level = 0;
+  let blurEnabled = true;
   const blackoutState = createBlackoutState();
   let timeS = 0;
   let laggedYaw = 0;
@@ -38,6 +39,9 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
       level = bac;
     },
     intensity,
+    setBlurEnabled(enabled) {
+      blurEnabled = enabled;
+    },
     update(dt, input: Input) {
       const i = intensity();
       const head = input.headPose();
@@ -59,7 +63,7 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
       pivot.copy(head.position);
       worldRoot.position.copy(pivot).sub(pivot.applyQuaternion(rotation));
 
-      const blur = blurAmount(level, timeS, comfortScale());
+      const blur = blurEnabled ? blurAmount(level, timeS, comfortScale()) : 0;
       const headset = isPresenting();
       setBlur(headset ? 0 : blur * BLUR_MAX_PX);
       haze.opacity = headset ? blur * HAZE_MAX_OPACITY : 0;

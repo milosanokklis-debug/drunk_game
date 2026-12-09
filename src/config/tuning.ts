@@ -59,11 +59,16 @@ export const BLACKOUT_GAP_S = [13, 8] as const;
 export const BLACKOUT_GAP_JITTER_S = 2;
 export const BLACKOUT_LENGTH_S = [1.2, 1.9] as const;
 export const BLACKOUT_FADE_S = 0.25;
-/** Blur from BLUR_MIN_BAC up to full at MAX_BAC_FOR_INTENSITY, dipping by BLUR_WAVE_DEPTH in slow waves. Desktop: CSS blur up to BLUR_MAX_PX. Headset: grey haze up to HAZE_MAX_OPACITY and fog pulled in to HAZE_FOG_NEAR_M/HAZE_FOG_FAR_M. */
+/** Blur from BLUR_MIN_BAC up to full at MAX_BAC_FOR_INTENSITY, pulsing: each BLUR_PERIOD_S ramps up over BLUR_RAMP_S, holds BLUR_HOLD_S, ramps down, then stays clear. Desktop: CSS blur up to BLUR_MAX_PX. Headset: grey haze up to HAZE_MAX_OPACITY and fog pulled in to HAZE_FOG_NEAR_M/HAZE_FOG_FAR_M. */
 export const BLUR_MIN_BAC = 0.08;
-export const BLUR_WAVE_HZ = 0.15;
-export const BLUR_WAVE_DEPTH = 0.6;
+export const BLUR_PERIOD_S = 8;
+export const BLUR_RAMP_S = 2;
+export const BLUR_HOLD_S = 1;
 export const BLUR_MAX_PX = 6;
+/** Cop car headlights: warm white spots, subtle so they do not blind. */
+export const COP_HEADLIGHT_INTENSITY = 25;
+export const COP_HEADLIGHT_RANGE_M = 14;
+export const COP_HEADLIGHT_ANGLE_RAD = 0.5;
 export const HAZE_MAX_OPACITY = 0.35;
 export const HAZE_FOG_NEAR_M = 0.5;
 export const HAZE_FOG_FAR_M = 12;
@@ -198,6 +203,8 @@ export const QUESTION_JITTER_HZ = 9;
 
 /** One-leg test: score = 100 - sway (RMS sideways offset, points per cm) - drops (head falls ONE_LEG_DROP_M below its max within the window). */
 export const ONE_LEG_DURATION_S = 30;
+/** The "Stand on one leg" text stays up this long after it appears. */
+export const ONE_LEG_MESSAGE_S = 5;
 export const ONE_LEG_SWAY_PENALTY_PER_CM = 4;
 export const ONE_LEG_DROP_M = 0.1;
 export const ONE_LEG_DROP_WINDOW_S = 1;
