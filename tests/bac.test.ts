@@ -144,4 +144,3 @@ describe('real BacEffects (step 3)', () => {
     expect(haze.opacity).toBe(0);
   });
 });
-

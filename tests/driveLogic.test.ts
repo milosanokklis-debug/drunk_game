@@ -105,4 +105,3 @@ describe('delayedBrake', () => {
     expect(queue.length).toBeLessThan(DRIVE_BRAKE_DELAY_MAX_S / 0.1 + 3);
   });
 });
-

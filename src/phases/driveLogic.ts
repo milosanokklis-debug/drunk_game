@@ -52,4 +52,3 @@ export function turnToward(heading: number, target: number, maxStep: number): nu
   const diff = Math.atan2(Math.sin(target - heading), Math.cos(target - heading));
   return heading + Math.max(-maxStep, Math.min(maxStep, diff));
 }
-

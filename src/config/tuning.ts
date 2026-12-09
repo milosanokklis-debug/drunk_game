@@ -229,6 +229,8 @@ export const VERDICT_WEIGHTS = { drive: 0.2, 'test-one-leg': 0.35, 'test-finger'
 export const BREATHALYZER_HOLD_S = 2.5;
 export const BREATHALYZER_MIN_READING = 0.08;
 export const BREATHALYZER_SIZE_M = { w: 0.06, h: 0.14, d: 0.04 } as const;
+/** Below the right shoulder pivot, just past the glove centre (-0.68). */
+export const BREATHALYZER_Y_M = -0.8;
 export const VERDICT_LOOK_AWAY_PENALTY = 2;
 export const VERDICT_LOOK_AWAY_CAP = 10;
 export const VERDICT_FADE_MS = 800;

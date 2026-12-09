@@ -1,5 +1,5 @@
 import { BackSide, Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
-import { BREATHALYZER_HOLD_S, BREATHALYZER_SIZE_M, COLORS, EYE_HEIGHT_M, VERDICT_FADE_MS, VERDICT_HOLD_MS } from '../config/tuning';
+import { BREATHALYZER_HOLD_S, BREATHALYZER_SIZE_M, BREATHALYZER_Y_M, COLORS, EYE_HEIGHT_M, VERDICT_FADE_MS, VERDICT_HOLD_MS } from '../config/tuning';
 import type { GameContext } from '../core/context';
 import type { PhaseHandler } from '../core/phases';
 import type { LineId } from '../core/voice';
@@ -23,8 +23,7 @@ const SEAT_RIG_Y = -0.45;
 const REACH_X = -1.4;
 
 const { w, h, d } = BREATHALYZER_SIZE_M;
-/** In the raised right glove (glove centre at y -0.68), sticking out towards the player. */
-const breathalyzer = block(w, h, d, lambert(COLORS.badge), 0, -0.8, 0);
+const breathalyzer = block(w, h, d, lambert(COLORS.badge), 0, BREATHALYZER_Y_M, 0);
 breathalyzer.name = 'breathalyzer';
 
 const F = VERDICT_FADE_MS;

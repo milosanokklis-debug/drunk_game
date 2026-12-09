@@ -32,4 +32,3 @@ export function addBlackout(camera: Object3D): MeshBasicMaterial {
 export function addHaze(camera: Object3D): MeshBasicMaterial {
   return addLensOverlay(camera, new PlaneGeometry(LENS_PLANE_SIZE_M, LENS_PLANE_SIZE_M), COLORS.haze, LENS_PLANE_DISTANCE_M, 1000);
 }
-

@@ -128,4 +128,3 @@ describe('blurAmount', () => {
     expect(blurAmount(0.3, 3, 0.5)).toBeCloseTo(blurAmount(0.3, 3, 1) / 2);
   });
 });
-

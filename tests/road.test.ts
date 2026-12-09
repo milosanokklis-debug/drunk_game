@@ -83,4 +83,3 @@ describe('nearestRoadS', () => {
     expect(Math.abs(nearestRoadS(p.x, p.z) - 120)).toBeLessThan(1);
   });
 });
-

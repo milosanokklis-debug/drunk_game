@@ -62,6 +62,16 @@ describe('verdict phase', () => {
     expect(arm.getObjectByName('breathalyzer')).toBeUndefined();
   });
 
+  it('reads 0.08 for a sober run at BAC 0', async () => {
+    const { ctx, message } = setup(100, 0);
+    verdictPhase.enter(ctx);
+    await flush();
+    await breathe(ctx);
+    expect(message.mock.calls.some(([text]) => String(text).includes('0.08'))).toBe(true);
+    expect(ctx.run.verdict).toBe('arrested');
+    verdictPhase.exit(ctx);
+  });
+
   it('reads the target BAC when it is over 0.08', async () => {
     const { ctx, message } = setup(100, 0.25);
     verdictPhase.enter(ctx);

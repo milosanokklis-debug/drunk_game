@@ -102,4 +102,3 @@ export function blurAmount(bac: number, timeS: number, comfort: number): number 
   const dip = BLUR_WAVE_DEPTH * (0.5 + 0.5 * Math.sin(TAU * BLUR_WAVE_HZ * timeS));
   return k * (1 - dip) * comfort;
 }
-
