@@ -79,7 +79,7 @@ for (const i of [0, 1]) {
 }
 
 const link = parseDeepLink(window.location.search);
-const ui = createUi(rig, camera);
+const ui = createUi(camera);
 const input = createInput(renderer, camera);
 const run = createRunState(link.bac ?? DEFAULT_BAC, false);
 const bac = createBacEffects({

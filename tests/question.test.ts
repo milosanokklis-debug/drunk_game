@@ -61,4 +61,14 @@ describe('question phase', () => {
     expect(sober.buttons[0]!.scale.x).toBe(1);
     expect(sober.buttons[0]!.position.x).toBe(0);
   });
+
+  it('garbles the labels at high BAC but not at 0', () => {
+    const labels = (bac: number) => {
+      const { ctx, buttons } = setup(bac);
+      questionPhase.update(0.6, ctx);
+      return buttons.map((b) => (b as unknown as { label: string }).label);
+    };
+    expect(labels(0)).toEqual(['No', 'Of course not', 'Hecckkk nahh', 'Definitely not', 'Most assuredly not']);
+    expect(labels(0.2)).not.toEqual(labels(0));
+  });
 });

@@ -1,18 +1,19 @@
 import { Group, Raycaster, type Object3D } from 'three';
-import { EYE_HEIGHT_M, SUBTITLE_DISTANCE_M, SUBTITLE_Y_M, UI_DISTANCE_M } from '../config/tuning';
+import { SUBTITLE_DISTANCE_M, SUBTITLE_RENDER_ORDER, SUBTITLE_Y_M, UI_DISTANCE_M } from '../config/tuning';
 import type { Ui } from '../core/context';
 import type { Input } from '../core/input';
 import { Button } from './button';
 import { CanvasPlane, Panel } from './panel';
 
-/** Menus float in front of the rig; subtitles follow the camera. */
-export function createUi(rig: Group, camera: Object3D): Ui & { update(input: Input): void } {
+/** Menus and subtitles are fixed on the camera and draw over the scene; subtitles draw over menus. */
+export function createUi(camera: Object3D): Ui & { update(input: Input): void } {
   const holder = new Group();
-  holder.position.set(0, EYE_HEIGHT_M, -UI_DISTANCE_M);
-  rig.add(holder);
+  holder.position.set(0, 0, -UI_DISTANCE_M);
+  camera.add(holder);
 
   const subtitle = new Panel(1.4, 0.18);
   subtitle.position.set(0, SUBTITLE_Y_M, -SUBTITLE_DISTANCE_M);
+  subtitle.renderOrder = SUBTITLE_RENDER_ORDER;
   subtitle.visible = false;
   camera.add(subtitle);
 
