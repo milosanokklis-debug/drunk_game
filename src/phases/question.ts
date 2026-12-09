@@ -5,7 +5,7 @@ import type { LineId } from '../core/voice';
 import type { PhaseHandler } from '../core/phases';
 import { startLookAway } from '../services/lookAway';
 import { Button } from '../ui/button';
-import { enterStop, leaveStop, placeRig } from '../world/stopWorld';
+import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
 import { buttonDifficulty } from './questionLogic';
 
 const ANSWERS = ['No', 'Of course not', 'Hecckkk nahh', 'Definitely not', 'Most assuredly not'];
@@ -28,6 +28,7 @@ export const questionPhase: PhaseHandler = {
     answered = false;
     stop = enterStop(ctx);
     placeRig(ctx, stop.copFront);
+    faceCop(stop, stop.copFront);
     const root = new Group();
     buttons = ANSWERS.map((text, i) => {
       const button = new Button(garble(text, ctx.run.targetBac), QUESTION_BUTTON_W_M, QUESTION_BUTTON_H_M, () => {

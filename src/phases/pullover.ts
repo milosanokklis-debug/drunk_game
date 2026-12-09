@@ -1,7 +1,7 @@
 import { BackSide, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { EYE_HEIGHT_M, PULLOVER_FADE_MS, PULLOVER_HOLD_MS } from '../config/tuning';
 import type { PhaseHandler } from '../core/phases';
-import { enterStop, leaveStop, placeRig } from '../world/stopWorld';
+import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
 
 /** Black sphere around the head: fading it never touches the camera. */
 const fade = new Mesh(new SphereGeometry(1, 8, 6), new MeshBasicMaterial({ color: '#000', side: BackSide, transparent: true, depthTest: false, fog: false }));
@@ -31,6 +31,7 @@ export const pulloverPhase: PhaseHandler = {
     elapsedMs = 0;
     cut = false;
     stop = enterStop(ctx);
+    faceCop(stop);
     placeRig(ctx, stop.shoulder);
     fade.material.opacity = 1;
     ctx.rig.add(fade);

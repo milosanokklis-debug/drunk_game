@@ -17,8 +17,10 @@ function build() {
   const behind = road.centerAt(STOP_S - 18);
   const cop = offsetFrom(road.centerAt(STOP_S - DRIVER_EYE.z), ROAD_WIDTH_M / 2 + STOP_CAR_OFFSET_M + 1.35);
   const heading = road.centerAt(STOP_S - DRIVER_EYE.z).heading;
+  const windowYaw = stop.cop.group.rotation.y;
   return {
     stop,
+    windowYaw,
     scenery: [createRoadMesh(road), createForest(road, FOREST_SEED).mesh, stop.group],
     shoulder: { ...offsetFrom(behind, ROAD_WIDTH_M / 2 - 1), yaw: behind.heading } satisfies StopView,
     /** The player stands STOP_PLAYER_DISTANCE_M behind the cop along the road (the car is in front of the cop), facing it. */
@@ -47,4 +49,9 @@ export function leaveStop(ctx: GameContext): void {
 export function placeRig(ctx: GameContext, view: StopView): void {
   ctx.rig.position.set(view.x, 0, view.z);
   ctx.rig.rotation.set(0, view.yaw, 0);
+}
+
+/** Turns the cop to face `at`, or back to the car window when `at` is omitted. */
+export function faceCop(w: ReturnType<typeof enterStop>, at?: StopView): void {
+  w.stop.cop.group.rotation.y = at ? Math.atan2(w.copPos.x - at.x, w.copPos.z - at.z) : w.windowYaw;
 }
