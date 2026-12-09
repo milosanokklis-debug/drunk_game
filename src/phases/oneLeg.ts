@@ -2,7 +2,7 @@ import { Euler } from 'three';
 import { ONE_LEG_DURATION_S, ONE_LEG_MESSAGE_S } from '../config/tuning';
 import type { PhaseHandler } from '../core/phases';
 import { startLookAway } from '../services/lookAway';
-import { enterStop, leaveStop, placeRig } from '../world/stopWorld';
+import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
 import { oneLegScore, type PoseSample } from './oneLegLogic';
 
 let stop: ReturnType<typeof enterStop>;
@@ -23,6 +23,7 @@ export const oneLegPhase: PhaseHandler = {
     messageUp = true;
     stop = enterStop(ctx);
     placeRig(ctx, stop.copFront);
+    faceCop(stop, stop.copFront);
     startLookAway(ctx, stop.copPos);
     ctx.ui.message('Stand on one leg');
     ctx.voice

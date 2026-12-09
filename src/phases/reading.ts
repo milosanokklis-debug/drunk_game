@@ -12,7 +12,7 @@ import type { PhaseHandler } from '../core/phases';
 import { startLookAway } from '../services/lookAway';
 import { Button } from '../ui/button';
 import { Panel } from '../ui/panel';
-import { enterStop, leaveStop, placeRig } from '../world/stopWorld';
+import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
 import { randomWords, readingScore, readingSway } from './readingLogic';
 
 let stop: ReturnType<typeof enterStop>;
@@ -42,6 +42,7 @@ export const readingPhase: PhaseHandler = {
     clipboard = null;
     stop = enterStop(ctx);
     placeRig(ctx, stop.copFront);
+    faceCop(stop, stop.copFront);
     startLookAway(ctx, stop.copPos);
     ctx.voice
       .play('cop_reading_instr')

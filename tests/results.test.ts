@@ -36,7 +36,7 @@ describe('results phase', () => {
     expect(text).toContain('BAC: 0.12');
     expect(text).toContain('Drive: 100/100 (clean)');
     expect(text).toContain('One-leg stand: 50/100 (swayed)');
-    expect(text).toContain('Finger to nose: —');
+    expect(text).toContain('Eye tracking: —');
     expect(text).toContain('Answer: No (1234 ms)');
     expect(text).toContain('Look-aways: 2');
     expect(text).toContain('Total: 34/100');

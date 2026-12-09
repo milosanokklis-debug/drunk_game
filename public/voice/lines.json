@@ -68,13 +68,13 @@
   {
     "id": "cop_finger_instr",
     "speaker": "cop",
-    "text": "Close your eyes and touch the tip of your nose with your finger when I say.",
+    "text": "Follow the green ball with your eyes, not the glove. Keep your head still.",
     "file": "voice/cop_finger_instr.mp3"
   },
   {
     "id": "cop_finger_done",
     "speaker": "cop",
-    "text": "Alright, open your eyes.",
+    "text": "Alright, that's good.",
     "file": "voice/cop_finger_done.mp3"
   },
   {
