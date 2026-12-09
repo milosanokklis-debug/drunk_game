@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Fog, Group, PerspectiveCamera, Scene } from 'three';
+import { Fog, Group, PerspectiveCamera, Quaternion, Scene } from 'three';
 import { FOG_FAR_M, FOG_NEAR_M } from '../src/config/tuning';
 import { createPlaceholderBac, intensityFor } from '../src/core/bac';
 import type { Input } from '../src/core/input';
@@ -159,6 +159,19 @@ describe('real BacEffects (step 3)', () => {
     run(0.5);
     expect(setBlur.mock.lastCall![0]).toBe(0);
     expect(haze.opacity).toBe(0);
+  });
+
+  it('world does not sway or spin while motion is disabled', () => {
+    const { bac, worldRoot, setBlur, run } = setup();
+    bac.setLevel(0.3);
+    bac.setMotionEnabled(false);
+    bac.setBlurEnabled(false);
+    run(3);
+    expect(worldRoot.quaternion.angleTo(new Quaternion())).toBe(0);
+    expect(setBlur).toHaveBeenLastCalledWith(0);
+    bac.setMotionEnabled(true);
+    run(3);
+    expect(worldRoot.quaternion.angleTo(new Quaternion())).toBeGreaterThan(0);
   });
 
   it('blur shows only while enabled', () => {

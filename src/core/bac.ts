@@ -10,6 +10,8 @@ export interface BacEffects {
   /** Blur (and the headset haze) shows only while enabled. */
   setBlurEnabled(enabled: boolean): void;
   setBlackoutEnabled(enabled: boolean): void;
+  /** World sway and spin apply only while enabled. */
+  setMotionEnabled(enabled: boolean): void;
 }
 
 export function intensityFor(bac: number, comfortScale: number): number {
@@ -27,5 +29,6 @@ export function createPlaceholderBac(comfortScale: () => number): BacEffects {
     update() {},
     setBlurEnabled() {},
     setBlackoutEnabled() {},
+    setMotionEnabled() {},
   };
 }

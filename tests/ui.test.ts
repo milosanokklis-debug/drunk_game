@@ -10,6 +10,19 @@ beforeAll(() => {
 });
 
 describe('ui', () => {
+  it('reports text shown for show and message, not for subtitles or after clear', () => {
+    const ui = createUi(new Object3D());
+    expect(ui.isTextShown()).toBe(false);
+    ui.subtitle('hi');
+    expect(ui.isTextShown()).toBe(false);
+    ui.message('x');
+    expect(ui.isTextShown()).toBe(true);
+    ui.clear();
+    expect(ui.isTextShown()).toBe(false);
+    ui.show(new Panel(1, 1, ['a']));
+    expect(ui.isTextShown()).toBe(true);
+  });
+
   it('head-locks menus and draws them over the scene, under the subtitle', () => {
     const camera = new Object3D();
     const ui = createUi(camera);

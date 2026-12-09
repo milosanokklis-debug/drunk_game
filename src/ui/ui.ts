@@ -6,7 +6,7 @@ import { Button } from './button';
 import { CanvasPlane, Panel } from './panel';
 
 /** Menus and subtitles are fixed on the camera and draw over the scene; subtitles draw over menus. */
-export function createUi(camera: Object3D): Ui & { update(input: Input): void } {
+export function createUi(camera: Object3D): Ui & { update(input: Input): void; isTextShown(): boolean } {
   const holder = new Group();
   holder.position.set(0, 0, -UI_DISTANCE_M);
   camera.add(holder);
@@ -36,6 +36,7 @@ export function createUi(camera: Object3D): Ui & { update(input: Input): void } 
       subtitle.visible = text !== null;
       if (text !== null) subtitle.setLines([text]);
     },
+    isTextShown: () => holder.children.length > 0,
     clear() {
       for (const child of [...holder.children]) {
         holder.remove(child);
