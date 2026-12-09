@@ -3,7 +3,7 @@ import {
   ONE_LEG_DROP_PENALTY,
   ONE_LEG_DROP_WINDOW_S,
   ONE_LEG_LOOK_PENALTY,
-  ONE_LEG_SWAY_PENALTY_PER_CM,
+  ONE_LEG_MOVE_PENALTY_PER_M,
 } from '../config/tuning';
 import type { Score } from '../core/run';
 
@@ -33,19 +33,20 @@ function countDrops(samples: readonly PoseSample[]): number {
   return drops;
 }
 
-/** Scores the one-leg stand from head samples; `rigYaw` sets the sideways axis. */
-export function oneLegScore(samples: readonly PoseSample[], rigYaw: number): Score {
+/** Scores the one-leg stand from head samples. */
+export function oneLegScore(samples: readonly PoseSample[], _rigYaw: number): Score {
   if (samples.length === 0) return { value: 0, detail: 'no samples' };
-  const rx = Math.cos(rigYaw);
-  const rz = -Math.sin(rigYaw);
-  const lateral = samples.map((s) => s.x * rx + s.z * rz);
-  const mean = lateral.reduce((a, b) => a + b, 0) / lateral.length;
-  const swayCm = 100 * Math.sqrt(lateral.reduce((a, v) => a + (v - mean) ** 2, 0) / lateral.length);
+  let movedM = 0;
+  for (let i = 1; i < samples.length; i++) {
+    const a = samples[i - 1]!;
+    const b = samples[i]!;
+    movedM += Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  }
   const drops = countDrops(samples);
   const tracked = samples.filter((s) => s.onCop !== undefined);
   const lookPct = tracked.length ? tracked.filter((s) => s.onCop).length / tracked.length : 1;
-  const raw = 100 - swayCm * ONE_LEG_SWAY_PENALTY_PER_CM - drops * ONE_LEG_DROP_PENALTY - (1 - lookPct) * ONE_LEG_LOOK_PENALTY;
+  const raw = 100 - movedM * ONE_LEG_MOVE_PENALTY_PER_M - drops * ONE_LEG_DROP_PENALTY - (1 - lookPct) * ONE_LEG_LOOK_PENALTY;
   const value = Math.round(Math.min(100, Math.max(0, raw)));
   const look = tracked.length ? `, looked at cop ${Math.round(lookPct * 100)}%` : '';
-  return { value, detail: `sway ${swayCm.toFixed(1)} cm, ${drops} drops${look}` };
+  return { value, detail: `moved ${Math.round(movedM * 100)} cm, ${drops} drops${look}` };
 }

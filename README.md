@@ -24,7 +24,7 @@ Deep links: `?phase=<phase>&bac=<0..0.3>` starts in any phase with a fresh run a
 `/?desktop&phase=results&bac=0.16`.
 
 Sobriety tests (desktop: mouse-look, click for buttons):
-- `/?desktop&phase=test-one-leg`: 30 s on one leg; sideways head sway, drops over 10 cm and looking away from the cop (head within 30° counts as looking) cost points.
+- `/?desktop&phase=test-one-leg`: 30 s on one leg; total head distance moved, drops over 10 cm and looking away from the cop (head within 30° counts as looking) cost points.
 - `/?desktop&phase=test-finger`: 30 s following the green glove; score is the share of frames looking within 10° of it.
 - `/?desktop&phase=verdict`: the cop breathalyzes you (reading: the run's BAC) and arrests you at 0.08 or more or a score under 60 (fade to the back seat), else releases you. Then results with the scores, the weighted total (drive 20, one-leg 40, finger 40, minus 2 per look-away up to 10) and Play again.
 

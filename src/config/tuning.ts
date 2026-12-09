@@ -209,9 +209,9 @@ export const QUESTION_ORBIT_RY_M = 0.3;
 export const QUESTION_ORBIT_HZ = 0.12;
 export const QUESTION_ORBIT_BAC_SPEEDUP = 1;
 
-/** One-leg test: score = 100 - sway (RMS sideways offset, points per cm) - drops (head falls ONE_LEG_DROP_M below its max within the window). */
+/** One-leg test: score = 100 - total head distance moved (points per metre) - drops (head falls ONE_LEG_DROP_M below its max within the window). */
 export const ONE_LEG_DURATION_S = 30;
-export const ONE_LEG_SWAY_PENALTY_PER_CM = 4;
+export const ONE_LEG_MOVE_PENALTY_PER_M = 5;
 export const ONE_LEG_DROP_M = 0.1;
 export const ONE_LEG_DROP_WINDOW_S = 1;
 export const ONE_LEG_DROP_PENALTY = 15;
