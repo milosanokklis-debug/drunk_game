@@ -35,4 +35,21 @@ describe('steerResponse', () => {
       expect(Math.abs(out)).toBeLessThanOrEqual(1);
     }
   });
+
+  /** Old constants (tau 0.35 s, gain 0.7): a step to 0.5 reached 90% at 0.66 s and peaked at 0.686. */
+  const OLD_T90_S = 0.66;
+  const OLD_PEAK = 0.686;
+
+  it('at intensity 1 a step input reaches 90% later and overshoots more than before', () => {
+    const state = createSteerState();
+    let t90 = -1;
+    let peak = 0;
+    for (let t = 0; t < 5; t += 0.01) {
+      const out = steerResponse(0.5, state, 0.01, 1);
+      if (t90 < 0 && out >= 0.45) t90 = t;
+      peak = Math.max(peak, out);
+    }
+    expect(t90).toBeGreaterThan(OLD_T90_S + 0.2);
+    expect(peak).toBeGreaterThan(OLD_PEAK + 0.05);
+  });
 });

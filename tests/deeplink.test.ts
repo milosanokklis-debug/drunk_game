@@ -13,7 +13,8 @@ describe('parseDeepLink (step 3)', () => {
   });
 
   it('clamps bac into the deep-link range', () => {
-    expect(parseDeepLink('?bac=0.9').bac).toBe(0.25);
+    expect(parseDeepLink('?bac=0.9').bac).toBe(0.3);
+    expect(parseDeepLink('?desktop&bac=0.3').bac).toBe(0.3);
     expect(parseDeepLink('?bac=-1').bac).toBe(0);
   });
 

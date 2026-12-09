@@ -1,4 +1,4 @@
-import { BAC_OPTIONS } from '../config/tuning';
+import { BAC_OPTIONS, MENU_BAC_BUTTON_SPACING_M, MENU_BAC_BUTTON_W_M } from '../config/tuning';
 import { registerPhase } from '../core/phases';
 import { createRunState } from '../core/run';
 import { Button } from '../ui/button';
@@ -21,11 +21,11 @@ registerPhase('menu', {
     ]);
 
     const bacButtons = BAC_OPTIONS.map((bac, i) => {
-      const button = new Button(bacLabel(bac), 0.21, 0.12, () => {
+      const button = new Button(bacLabel(bac), MENU_BAC_BUTTON_W_M, 0.12, () => {
         chosen = bac;
         bacButtons.forEach((b, j) => b.setActive(BAC_OPTIONS[j] === chosen));
       });
-      button.position.set((i - (BAC_OPTIONS.length - 1) / 2) * 0.235, 0.18, 0.01);
+      button.position.set((i - (BAC_OPTIONS.length - 1) / 2) * MENU_BAC_BUTTON_SPACING_M, 0.18, 0.01);
       button.setActive(bac === chosen);
       panel.add(button);
       return button;

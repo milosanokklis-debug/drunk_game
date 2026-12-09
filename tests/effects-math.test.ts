@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FOG_FAR_M, FOG_NEAR_M } from '../src/config/tuning';
+import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD } from '../src/config/tuning';
 import { intensityFor } from '../src/core/bac';
-import { fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
+import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
 
 const STEPS = Array.from({ length: 11 }, (_, i) => i / 10);
 const T = 2.3;
@@ -36,8 +36,95 @@ describe('effect math', () => {
   });
 
   it('headLag is capped and followAngle trails the head the short way round', () => {
-    expect(Math.abs(headLag(0, 3, 1))).toBeLessThan(1);
+    expect(Math.abs(headLag(0, 3, 1))).toBeCloseTo(HEAD_LAG_MAX_RAD);
     const next = followAngle(3.1, -3.1, 0.016);
     expect(next).toBeGreaterThan(3.1);
+  });
+
+  const peakRoll = (intensity: number) => {
+    let peak = 0;
+    for (let t = 0; t <= 10; t += 0.01) peak = Math.max(peak, Math.abs(swayRoll(t, intensity)));
+    return peak;
+  };
+
+  it('sways about twice as much: at least 0.13 rad at full, more at BAC 0.20 than the old full 0.07', () => {
+    expect(peakRoll(1)).toBeGreaterThanOrEqual(0.13);
+    expect(peakRoll(intensityFor(0.2, 1))).toBeGreaterThan(0.07);
+  });
+
+  it('head lag trails up to about twice as far as before (0.5 rad)', () => {
+    expect(HEAD_LAG_MAX_RAD).toBeGreaterThanOrEqual(0.9);
+  });
+});
+
+/** Small seeded generator so the blackout schedule is repeatable. */
+function seeded(seed: number): () => number {
+  return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+/** Runs the blackout schedule for `seconds` at 60 fps; returns each blackout's length (time opacity > 0) and the max opacity. */
+function blackouts(bac: number, comfort: number, seconds = 60) {
+  const state = createBlackoutState();
+  const random = seeded(7);
+  const dt = 1 / 60;
+  const lengths: number[] = [];
+  let current = 0;
+  let max = 0;
+  for (let t = 0; t < seconds; t += dt) {
+    const opacity = blackoutOpacity(state, dt, bac, comfort, random);
+    max = Math.max(max, opacity);
+    if (opacity > 0) current += dt;
+    else if (current > 0) {
+      lengths.push(current);
+      current = 0;
+    }
+  }
+  return { lengths, max };
+}
+
+describe('blackouts', () => {
+  it('never black out at BAC 0.12', () => {
+    expect(blackouts(0.12, 1).max).toBe(0);
+  });
+
+  it('at BAC 0.30 black out fully at least 4 times a minute, each 1-2 s', () => {
+    const { lengths, max } = blackouts(0.3, 1);
+    expect(max).toBe(1);
+    expect(lengths.length).toBeGreaterThanOrEqual(4);
+    for (const length of lengths) {
+      expect(length).toBeGreaterThanOrEqual(1);
+      expect(length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('come less often at BAC 0.16 than at 0.30, between 8 and 15 s apart', () => {
+    const low = blackouts(0.16, 1, 120).lengths.length;
+    expect(low).toBeGreaterThanOrEqual(120 / 15 - 1);
+    expect(low).toBeLessThan(blackouts(0.3, 1, 120).lengths.length);
+  });
+
+  it('are shorter with reduced effects', () => {
+    const full = blackouts(0.3, 1).lengths;
+    const reduced = blackouts(0.3, 0.5).lengths;
+    expect(reduced.length).toBeGreaterThan(0);
+    expect(Math.max(...reduced)).toBeLessThan(Math.min(...full));
+  });
+});
+
+describe('blurAmount', () => {
+  it('is 0 below the legal limit and grows with BAC', () => {
+    expect(blurAmount(0.06, 3, 1)).toBe(0);
+    expect(blurAmount(0.1, 3, 1)).toBeGreaterThan(0);
+    for (const t of [0, 1.7, 4.2]) expect(blurAmount(0.3, t, 1)).toBeGreaterThan(blurAmount(0.15, t, 1));
+    expect(blurAmount(0.3, 3, 1)).toBeLessThanOrEqual(1);
+  });
+
+  it('comes in waves', () => {
+    const values = Array.from({ length: 100 }, (_, k) => blurAmount(0.3, k * 0.1, 1));
+    expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.2);
+  });
+
+  it('is lighter with reduced effects', () => {
+    expect(blurAmount(0.3, 3, 0.5)).toBeCloseTo(blurAmount(0.3, 3, 1) / 2);
   });
 });

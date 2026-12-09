@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   CRUISE_SPEED_MS,
   DRIVE_BRAKE_DECEL_MS2,
+  DRIVE_BRAKE_DELAY_MAX_S,
   DRIVE_BRAKE_THRESHOLD,
   DRIVE_CRASH_OFF_ROAD_M,
   DRIVE_MAX_S,
 } from '../src/config/tuning';
-import { driveScore, driveStage, effectiveBac, isFarOffRoad, speedAfterBraking } from '../src/phases/driveLogic';
+import { delayedBrake, driveScore, driveStage, effectiveBac, isFarOffRoad, speedAfterBraking } from '../src/phases/driveLogic';
 import { roadLength } from '../src/world/road';
 
 describe('effectiveBac', () => {
@@ -81,5 +82,26 @@ describe('speedAfterBraking', () => {
   it('decelerates above the threshold and stops at 0', () => {
     expect(speedAfterBraking(20, 1, 0.5)).toBeCloseTo(20 - DRIVE_BRAKE_DECEL_MS2 * 0.5);
     expect(speedAfterBraking(1, 1, 1)).toBe(0);
+  });
+});
+
+describe('delayedBrake', () => {
+  it('ignores a brake pressed less than the delay ago at intensity 1, then applies it', () => {
+    const queue: { t: number; brake: number }[] = [];
+    expect(delayedBrake(queue, 0, 1, 1)).toBe(0);
+    expect(delayedBrake(queue, DRIVE_BRAKE_DELAY_MAX_S / 2, 1, 1)).toBe(0);
+    expect(delayedBrake(queue, DRIVE_BRAKE_DELAY_MAX_S + 0.01, 1, 1)).toBe(1);
+  });
+
+  it('applies the brake at once at intensity 0', () => {
+    expect(delayedBrake([], 0, 1, 0)).toBe(1);
+  });
+
+  it('releases late too, and keeps the queue short', () => {
+    const queue: { t: number; brake: number }[] = [];
+    let t = 0;
+    for (; t < 2; t += 0.1) delayedBrake(queue, t, 1, 1);
+    expect(delayedBrake(queue, t, 0, 1)).toBe(1);
+    expect(queue.length).toBeLessThan(DRIVE_BRAKE_DELAY_MAX_S / 0.1 + 3);
   });
 });

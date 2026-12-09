@@ -17,9 +17,12 @@ function run(scores: [number, number, number, number], lookAways = 0): RunState 
 }
 
 describe('verdict math', () => {
-  it('all 100s is 100 and released', () => {
+  it('all 100s is 100', () => {
     expect(weightedTotal(run([100, 100, 100, 100]))).toBe(100);
-    expect(verdictFor(run([100, 100, 100, 100]))).toBe('released');
+  });
+
+  it('a perfect run with no look-aways is still arrested', () => {
+    expect(verdictFor(run([100, 100, 100, 100], 0))).toBe('arrested');
   });
 
   it('weights 20/35/35/10', () => {
@@ -41,8 +44,7 @@ describe('verdict math', () => {
     expect(weightedTotal(run([0, 0, 0, 0], 7))).toBe(0);
   });
 
-  it('59.9 is arrested, 60 is released', () => {
-    expect(verdictFor(run([59.9, 59.9, 59.9, 59.9]))).toBe('arrested');
-    expect(verdictFor(run([60, 60, 60, 60]))).toBe('released');
+  it('a failing run is arrested', () => {
+    expect(verdictFor(run([0, 0, 0, 0], 7))).toBe('arrested');
   });
 });

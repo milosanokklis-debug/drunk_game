@@ -1,6 +1,7 @@
 import {
   DRIVE_AUTO_STOP_S,
   DRIVE_BRAKE_DECEL_MS2,
+  DRIVE_BRAKE_DELAY_MAX_S,
   DRIVE_BRAKE_THRESHOLD,
   DRIVE_COP_S,
   DRIVE_CRASH_OFF_ROAD_M,
@@ -36,4 +37,18 @@ export function isFarOffRoad(distance: number): boolean {
 
 export function speedAfterBraking(speed: number, brake: number, dt: number): number {
   return brake > DRIVE_BRAKE_THRESHOLD ? Math.max(0, speed - DRIVE_BRAKE_DECEL_MS2 * dt) : speed;
+}
+
+/** The brake input as it was DRIVE_BRAKE_DELAY_MAX_S x intensity ago: a drunk foot reacts late. `queue` holds the recent inputs. */
+export function delayedBrake(queue: { t: number; brake: number }[], t: number, brake: number, intensity: number): number {
+  queue.push({ t, brake });
+  const cutoff = t - DRIVE_BRAKE_DELAY_MAX_S * intensity;
+  while (queue.length > 1 && queue[1]!.t <= cutoff) queue.shift();
+  return queue[0]!.t <= cutoff ? queue[0]!.brake : 0;
+}
+
+/** `heading` turned toward `target` (both yaw, radians) the short way round by at most `maxStep`. */
+export function turnToward(heading: number, target: number, maxStep: number): number {
+  const diff = Math.atan2(Math.sin(target - heading), Math.cos(target - heading));
+  return heading + Math.max(-maxStep, Math.min(maxStep, diff));
 }

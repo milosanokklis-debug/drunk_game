@@ -1,14 +1,14 @@
 /** Every tunable number in the game lives here. */
 
-export const BAC_OPTIONS = [0, 0.04, 0.08, 0.12, 0.16, 0.2] as const;
+export const BAC_OPTIONS = [0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3] as const;
 export const DEFAULT_BAC = 0.08;
 
 export const COMFORT_SCALE_FULL = 1;
 export const COMFORT_SCALE_REDUCED = 0.5;
-export const MAX_BAC_FOR_INTENSITY = 0.2;
+export const MAX_BAC_FOR_INTENSITY = 0.3;
 
 export const DEEP_LINK_BAC_MIN = 0;
-export const DEEP_LINK_BAC_MAX = 0.25;
+export const DEEP_LINK_BAC_MAX = 0.3;
 
 export const PLACEHOLDER_FLASH_MS = 500;
 
@@ -23,6 +23,9 @@ export const EYE_HEIGHT_M = 1.2;
 export const RIG_START_Z = 0;
 
 export const UI_DISTANCE_M = 1.6;
+/** Menu BAC buttons: one row of BAC_OPTIONS.length, centred on the panel. */
+export const MENU_BAC_BUTTON_W_M = 0.15;
+export const MENU_BAC_BUTTON_SPACING_M = 0.17;
 export const UI_PX_PER_M = 400;
 export const SUBTITLE_Y_M = -0.4;
 /** Closer than UI_DISTANCE_M so subtitles never z-fight with a menu. */
@@ -37,22 +40,38 @@ export const FOG_NEAR_M = 10;
 export const FOG_FAR_M = 120;
 export const MAX_FRAME_DT_S = 0.1;
 
-export const SWAY_ROLL_RAD = 0.07;
-export const SWAY_PITCH_RAD = 0.04;
+export const SWAY_ROLL_RAD = 0.14;
+export const SWAY_PITCH_RAD = 0.08;
 export const SWAY_HZ = 0.22;
-export const SPIN_YAW_RAD = 0.1;
+export const SPIN_YAW_RAD = 0.2;
 export const SPIN_RATE_RAD_S = 0.45;
-export const HEAD_LAG_TAU_S = 0.35;
-export const HEAD_LAG_MAX_RAD = 0.5;
+export const HEAD_LAG_TAU_S = 0.7;
+export const HEAD_LAG_MAX_RAD = 1;
 export const FOG_NEAR_MAX_M = 1.5;
 export const FOG_FAR_MAX_M = 28;
 export const VIGNETTE_MAX_OPACITY = 0.85;
 export const VIGNETTE_DISTANCE_M = 0.1;
 export const VIGNETTE_INNER_M = 0.05;
 export const VIGNETTE_OUTER_M = 0.4;
-export const STEER_LAG_TAU_S = 0.35;
+/** Blackouts above BLACKOUT_MIN_BAC: the gap and length move from the first value at the min BAC to the second at MAX_BAC_FOR_INTENSITY; length is times the comfort scale and includes the fades. */
+export const BLACKOUT_MIN_BAC = 0.15;
+export const BLACKOUT_GAP_S = [13, 8] as const;
+export const BLACKOUT_GAP_JITTER_S = 2;
+export const BLACKOUT_LENGTH_S = [1.2, 1.9] as const;
+export const BLACKOUT_FADE_S = 0.25;
+/** Blur from BLUR_MIN_BAC up to full at MAX_BAC_FOR_INTENSITY, dipping by BLUR_WAVE_DEPTH in slow waves. Desktop: CSS blur up to BLUR_MAX_PX. Headset: grey haze up to HAZE_MAX_OPACITY and fog pulled in to HAZE_FOG_NEAR_M/HAZE_FOG_FAR_M. */
+export const BLUR_MIN_BAC = 0.08;
+export const BLUR_WAVE_HZ = 0.15;
+export const BLUR_WAVE_DEPTH = 0.6;
+export const BLUR_MAX_PX = 6;
+export const HAZE_MAX_OPACITY = 0.35;
+export const HAZE_FOG_NEAR_M = 0.5;
+export const HAZE_FOG_FAR_M = 12;
+export const LENS_PLANE_DISTANCE_M = 0.08;
+export const LENS_PLANE_SIZE_M = 1;
+export const STEER_LAG_TAU_S = 0.7;
 export const STEER_LAG_MIN_TAU_S = 0.025;
-export const STEER_OVERCORRECTION_GAIN = 0.7;
+export const STEER_OVERCORRECTION_GAIN = 0.85;
 export const STEER_SUBSTEP_S = 1 / 120;
 
 export const CRUISE_SPEED_MS = 20;
@@ -113,6 +132,7 @@ export const COLORS = {
   page: '#f2f0e6',
   seat: '#25262b',
   cage: '#8a8f99',
+  haze: '#a4a9b3',
 } as const;
 
 /** Stop scene: car centres this far outside the road edge, cop car this far behind. */
@@ -137,8 +157,13 @@ export const DRIVE_AUTO_STOP_S = 25;
 export const DRIVE_MAX_S = 30;
 /** Further than this from the centreline counts as a crash. */
 export const DRIVE_CRASH_OFF_ROAD_M = 12;
-/** Sideways speed across the road at full steer; the car follows the road's bends by itself. */
-export const DRIVE_STEER_LATERAL_MS = 4;
+/** Yaw rate at full steer and cruise speed (the tightest bend needs about 1 rad/s); the pull to one side at full intensity. */
+export const DRIVE_YAW_RATE_RAD_S = 1.4;
+export const DRIVE_PULL_RAD_S = 0.15;
+/** Auto pull-over: aims this far ahead along the road at the stop lane. */
+export const DRIVE_AUTO_AIM_M = 10;
+/** The brake acts this late at full intensity. */
+export const DRIVE_BRAKE_DELAY_MAX_S = 0.6;
 export const DRIVE_BRAKE_DECEL_MS2 = 6;
 export const DRIVE_BRAKE_THRESHOLD = 0.3;
 export const DRIVE_CAR_RADIUS_M = 0.9;
@@ -161,7 +186,7 @@ export const PULLOVER_FADE_MS = 800;
 export const PULLOVER_HOLD_MS = 2500;
 
 /** Question buttons: size, spacing, and how far BAC (up to QUESTION_MAX_BAC) shrinks, drifts and jitters them. */
-export const QUESTION_MAX_BAC = 0.2;
+export const QUESTION_MAX_BAC = 0.3;
 export const QUESTION_BUTTON_W_M = 0.6;
 export const QUESTION_BUTTON_H_M = 0.11;
 export const QUESTION_BUTTON_GAP_M = 0.15;
@@ -198,9 +223,14 @@ export const READING_PANEL_H_M = 1;
 export const READING_DONE_W_M = 0.4;
 export const READING_DONE_H_M = 0.11;
 
-/** Verdict: weighted total of the four scores minus a capped look-away penalty; below VERDICT_ARREST_BELOW is arrested. */
+/** Verdict: weighted total of the four scores minus a capped look-away penalty (shown on results); every run is arrested. */
 export const VERDICT_WEIGHTS = { drive: 0.2, 'test-one-leg': 0.35, 'test-finger': 0.35, 'test-reading': 0.1 } as const;
-export const VERDICT_ARREST_BELOW = 60;
+/** Breathalyzer: each message holds this long; the reading is the target BAC, never below the legal limit. */
+export const BREATHALYZER_HOLD_S = 2.5;
+export const BREATHALYZER_MIN_READING = 0.08;
+export const BREATHALYZER_SIZE_M = { w: 0.06, h: 0.14, d: 0.04 } as const;
+/** Below the right shoulder pivot, just past the glove centre (-0.68). */
+export const BREATHALYZER_Y_M = -0.8;
 export const VERDICT_LOOK_AWAY_PENALTY = 2;
 export const VERDICT_LOOK_AWAY_CAP = 10;
 export const VERDICT_FADE_MS = 800;

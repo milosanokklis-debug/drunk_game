@@ -2,10 +2,12 @@ import type { Group, Object3D } from 'three';
 import {
   CRUISE_SPEED_MS,
   DRIVE_CAR_RADIUS_M,
+  DRIVE_AUTO_AIM_M,
   DRIVE_COP_GAP_M,
   DRIVE_LANE_M,
-  DRIVE_STEER_LATERAL_MS,
+  DRIVE_PULL_RAD_S,
   DRIVE_STOP_LANE_M,
+  DRIVE_YAW_RATE_RAD_S,
   DRIVER_EYE,
   EYE_HEIGHT_M,
   FOREST_SEED,
@@ -21,7 +23,7 @@ import { createPlayerCar } from '../world/playerCar';
 import { createRoad, offsetFrom } from '../world/road';
 import { createRoadMesh } from '../world/roadMesh';
 import { createForest, hitsTree } from '../world/trees';
-import { driveScore, driveStage, effectiveBac, isFarOffRoad, speedAfterBraking } from './driveLogic';
+import { delayedBrake, driveScore, driveStage, effectiveBac, isFarOffRoad, speedAfterBraking, turnToward } from './driveLogic';
 
 function buildWorld() {
   const road = createRoad();
@@ -36,16 +38,36 @@ function buildWorld() {
 let world: ReturnType<typeof buildWorld> | null = null;
 
 interface Car {
-  s: number;
-  lateral: number;
+  x: number;
+  z: number;
+  /** Yaw (rotation.y); forward is (-sin, -cos). */
+  heading: number;
   speed: number;
+  /** Road position nearest the car, for the timeline and the cop. */
+  s: number;
   steer: SteerState;
+  brakes: { t: number; brake: number }[];
+  /** -1 pulls left, 1 right; chosen once per drive. */
+  pullSide: number;
 }
 
 let t = 0;
 let offLaneS = 0;
 let copShown = false;
-let car: Car = { s: 0, lateral: DRIVE_LANE_M, speed: CRUISE_SPEED_MS, steer: createSteerState() };
+let car: Car;
+
+function startCar(): Car {
+  const start = world!.road.centerAt(0);
+  return {
+    ...offsetFrom(start, DRIVE_LANE_M),
+    heading: start.heading,
+    speed: CRUISE_SPEED_MS,
+    s: 0,
+    steer: createSteerState(),
+    brakes: [],
+    pullSide: Math.random() < 0.5 ? -1 : 1,
+  };
+}
 
 function place(o: Object3D, s: number, lateral: number): void {
   const p = world!.road.centerAt(s);
@@ -55,7 +77,8 @@ function place(o: Object3D, s: number, lateral: number): void {
 }
 
 function moveRig(rig: Group): void {
-  place(rig, car.s, car.lateral);
+  rig.position.set(car.x, 0, car.z);
+  rig.rotation.set(0, car.heading, 0);
   rig.translateX(DRIVER_EYE.x);
   rig.translateZ(DRIVER_EYE.z);
   rig.position.y = DRIVER_EYE.y - EYE_HEIGHT_M;
@@ -67,14 +90,14 @@ function finish(ctx: GameContext): void {
   ctx.goTo('pullover');
 }
 
-/** Cockpit drive at cruise speed along the road; steering moves the car across it. */
+/** Cockpit drive at cruise speed; the player steers the car through the bends, drunk it pulls to one side and brakes late. */
 export const drivePhase: PhaseHandler = {
   enter(ctx) {
     world ??= buildWorld();
     t = 0;
     offLaneS = 0;
     copShown = false;
-    car = { s: 0, lateral: DRIVE_LANE_M, speed: CRUISE_SPEED_MS, steer: createSteerState() };
+    car = startCar();
     ctx.bac.setLevel(0);
     ctx.worldRoot.add(...world.scenery);
     ctx.rig.add(world.cockpit);
@@ -87,20 +110,24 @@ export const drivePhase: PhaseHandler = {
     if (stage === 'done') return finish(ctx);
     ctx.bac.setLevel(effectiveBac(t, ctx.run.targetBac));
 
-    const steer = steerResponse(ctx.input.steer(), car.steer, dt, ctx.bac.intensity());
+    const intensity = ctx.bac.intensity();
+    const steer = steerResponse(ctx.input.steer(), car.steer, dt, intensity);
+    const maxTurn = DRIVE_YAW_RATE_RAD_S * (car.speed / CRUISE_SPEED_MS) * dt;
     if (stage === 'autoStop') {
-      const toLane = DRIVE_STOP_LANE_M - car.lateral;
-      car.lateral += Math.sign(toLane) * Math.min(Math.abs(toLane), DRIVE_STEER_LATERAL_MS * dt);
+      const aim = offsetFrom(w.road.centerAt(car.s + DRIVE_AUTO_AIM_M), DRIVE_STOP_LANE_M);
+      car.heading = turnToward(car.heading, Math.atan2(car.x - aim.x, car.z - aim.z), maxTurn);
       car.speed = speedAfterBraking(car.speed, 1, dt);
     } else {
-      car.lateral += steer * DRIVE_STEER_LATERAL_MS * (car.speed / CRUISE_SPEED_MS) * dt;
-      if (stage === 'cop') car.speed = speedAfterBraking(car.speed, ctx.input.brake(), dt);
+      car.heading += -steer * maxTurn + DRIVE_PULL_RAD_S * intensity * car.pullSide * dt;
+      if (stage === 'cop') car.speed = speedAfterBraking(car.speed, delayedBrake(car.brakes, t, ctx.input.brake(), intensity), dt);
     }
-    car.s += car.speed * dt;
+    car.x -= Math.sin(car.heading) * car.speed * dt;
+    car.z -= Math.cos(car.heading) * car.speed * dt;
+    car.s = w.road.nearestS(car.x, car.z);
     w.wheel.rotation.z = -steer * STEERING_WHEEL_MAX_RAD;
     moveRig(ctx.rig);
 
-    const { x, z } = offsetFrom(w.road.centerAt(car.s), car.lateral);
+    const { x, z } = car;
     if (hitsTree(x, z, DRIVE_CAR_RADIUS_M, w.colliders) || isFarOffRoad(w.road.distanceTo(x, z))) {
       ctx.run.crashed = true;
       ctx.run.scores.drive = { value: driveScore(offLaneS, t, true), detail: 'Crashed' };
@@ -115,7 +142,7 @@ export const drivePhase: PhaseHandler = {
         ctx.siren?.start();
         ctx.voice.play('cop_pull_over').catch((error: unknown) => console.warn('cop_pull_over failed to play', error));
       }
-      place(w.cop.group, car.s - DRIVE_COP_GAP_M, car.lateral);
+      place(w.cop.group, car.s - DRIVE_COP_GAP_M, DRIVE_LANE_M);
       w.cop.setLights(t);
     }
   },
