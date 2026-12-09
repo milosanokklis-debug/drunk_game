@@ -33,7 +33,6 @@ export const fingerPhase: PhaseHandler = {
     const start = ballPath(0);
     ball.position.set(start.x, start.y, start.z);
     ctx.rig.add(ball);
-    ctx.ui.message('Follow the green ball with your eyes');
     ctx.voice
       .play('cop_finger_instr')
       .catch((error: unknown) => console.warn('cop_finger_instr failed to play', error))

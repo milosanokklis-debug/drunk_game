@@ -1,5 +1,5 @@
 import { Euler } from 'three';
-import { ONE_LEG_DURATION_S, ONE_LEG_LOOK_DEG, ONE_LEG_MESSAGE_S } from '../config/tuning';
+import { ONE_LEG_DURATION_S, ONE_LEG_LOOK_DEG } from '../config/tuning';
 import type { PhaseHandler } from '../core/phases';
 import { angleDeg, startLookAway } from '../services/lookAway';
 import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
@@ -10,7 +10,6 @@ let samples: PoseSample[] = [];
 let elapsed = 0;
 let running = false;
 let finished = false;
-let messageUp = true;
 const euler = new Euler(0, 0, 0, 'YXZ');
 
 /** Stand on one leg for ONE_LEG_DURATION_S after the instruction; the head's sway, drops and looking at the cop are scored. */
@@ -20,12 +19,10 @@ export const oneLegPhase: PhaseHandler = {
     elapsed = 0;
     running = false;
     finished = false;
-    messageUp = true;
     stop = enterStop(ctx);
     placeRig(ctx, stop.copFront);
     faceCop(stop, stop.copFront);
     startLookAway(ctx, stop.copPos);
-    ctx.ui.message('Stand on one leg and look at the cop');
     ctx.voice
       .play('cop_one_leg_instr')
       .catch((error: unknown) => console.warn('cop_one_leg_instr failed to play', error))
@@ -35,10 +32,6 @@ export const oneLegPhase: PhaseHandler = {
     stop.stop.copCar.setLights(elapsed);
     if (!running || finished) return;
     elapsed += dt;
-    if (messageUp && elapsed >= ONE_LEG_MESSAGE_S) {
-      messageUp = false;
-      ctx.ui.clear();
-    }
     const { position, quaternion } = ctx.input.headPose();
     euler.setFromQuaternion(quaternion);
     const toCop = { x: stop.copPos.x - position.x, y: stop.copPos.y - position.y, z: stop.copPos.z - position.z };

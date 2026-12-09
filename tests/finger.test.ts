@@ -18,6 +18,7 @@ const flush = async () => {
 function setup() {
   const goTo = vi.fn<(phase: Phase) => void>();
   const play = vi.fn((_id: string) => Promise.resolve());
+  const message = vi.fn();
   const ctx = {
     worldRoot: new Group(),
     rig: new Group(),
@@ -27,16 +28,17 @@ function setup() {
       headPose: () => ({ position: new Vector3(0, 1.6, 0), quaternion: new Quaternion() }),
       headForward: () => new Vector3(0, 0, -1),
     },
-    ui: { show: (_r: Object3D) => {}, message() {}, subtitle() {}, clear() {} },
+    ui: { show: (_r: Object3D) => {}, message, subtitle() {}, clear() {} },
     goTo,
   } as unknown as GameContext;
-  return { ctx, goTo, play };
+  return { ctx, goTo, play, message };
 }
 
 describe('finger phase', () => {
-  it('plays the instruction and shows the ball', () => {
-    const { ctx, play } = setup();
+  it('plays the instruction and shows the ball without a repeating on-screen message', () => {
+    const { ctx, play, message } = setup();
     fingerPhase.enter(ctx);
+    expect(message).not.toHaveBeenCalled();
     expect(play).toHaveBeenCalledWith('cop_finger_instr');
     const ball = ctx.rig.getObjectByName('finger-ball') as Mesh;
     expect(ball.geometry).toBeInstanceOf(SphereGeometry);

@@ -58,7 +58,6 @@ function breathe(dt: number, ctx: GameContext): void {
   ctx.run.verdict = verdictFor(ctx.run);
   if (ctx.run.verdict === 'released') {
     stage = 'released';
-    ctx.ui.message("You're good to go");
     say(ctx, 'cop_released').then(() => ctx.goTo('results'));
     return;
   }

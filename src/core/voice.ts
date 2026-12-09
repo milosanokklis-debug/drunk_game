@@ -33,7 +33,7 @@ export const LINE_TEXT: Record<LineId, string> = {
   cop_eyes_over_here: 'Eyes over here, please. Look at me.',
   cop_one_leg_instr: 'Stand on one leg, raise the other foot and count out loud until I say stop.',
   cop_one_leg_done: 'Okay, you can put your foot down.',
-  cop_finger_instr: 'Follow the green ball with your eyes, not the glove. Keep your head still.',
+  cop_finger_instr: 'Follow the green ball with your eyes. Keep your head still.',
   cop_finger_done: "Alright, that's good.",
   cop_thinking: 'Give me a moment.',
   cop_released: "You're free to go. Drive safely.",

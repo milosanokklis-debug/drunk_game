@@ -68,7 +68,7 @@
   {
     "id": "cop_finger_instr",
     "speaker": "cop",
-    "text": "Follow the green ball with your eyes, not the glove. Keep your head still.",
+    "text": "Follow the green ball with your eyes. Keep your head still.",
     "file": "voice/cop_finger_instr.mp3"
   },
   {

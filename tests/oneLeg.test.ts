@@ -63,18 +63,6 @@ describe('one-leg phase', () => {
     oneLegPhase.exit(ctx);
   });
 
-  it('clears the message once after 5 s and keeps the test running', async () => {
-    const { ctx, clear } = setup();
-    oneLegPhase.enter(ctx);
-    await flush();
-    for (let i = 0; i < 49; i++) oneLegPhase.update(0.1, ctx);
-    expect(clear).not.toHaveBeenCalled();
-    for (let i = 0; i < 20; i++) oneLegPhase.update(0.1, ctx);
-    expect(clear).toHaveBeenCalledTimes(1);
-    expect(ctx.run.scores['test-one-leg']).toBeUndefined();
-    oneLegPhase.exit(ctx);
-  });
-
   const runToEnd = async (facing: 'cop' | 'away') => {
     const { ctx } = setup(facing);
     oneLegPhase.enter(ctx);
@@ -92,10 +80,10 @@ describe('one-leg phase', () => {
     expect(away.value).toBeLessThan(at.value);
   });
 
-  it('tells the player to look at the cop', () => {
+  it('shows no on-screen message that repeats the spoken instruction', () => {
     const { ctx, message } = setup();
     oneLegPhase.enter(ctx);
-    expect(message).toHaveBeenCalledWith(expect.stringContaining('look at the cop'));
+    expect(message).not.toHaveBeenCalled();
     oneLegPhase.exit(ctx);
   });
 });
