@@ -136,6 +136,13 @@ describe('real BacEffects (step 3)', () => {
     expect((headset.scene.fog as Fog).far).toBeLessThan((desktop.scene.fog as Fog).far);
   });
 
+  it('keeps the headset haze through the old clear stretch at BAC 0.16', () => {
+    const { bac, run, haze } = setup(1, true);
+    bac.setLevel(0.16);
+    run(6);
+    expect(haze.opacity).toBeGreaterThan(0);
+  });
+
   it('clears blur and haze at BAC 0', () => {
     const { bac, run, setBlur, haze } = setup(1, true);
     bac.setLevel(0);

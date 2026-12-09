@@ -113,7 +113,7 @@ describe('blackouts', () => {
 
 describe('blurAmount', () => {
   it('is 0 below the legal limit and grows with BAC', () => {
-    expect(blurAmount(0.06, 3, 1)).toBe(0);
+    expect(blurAmount(0.04, 3, 1)).toBe(0);
     expect(blurAmount(0.1, 3, 1)).toBeGreaterThan(0);
     for (const t of [1, 2.5, 4.5]) expect(blurAmount(0.3, t, 1)).toBeGreaterThan(blurAmount(0.15, t, 1));
     expect(blurAmount(0.3, 3, 1)).toBeLessThanOrEqual(1);
@@ -130,10 +130,15 @@ describe('blurAmount', () => {
 });
 
 describe('blurAmount pulse', () => {
-  it('rises to a peak and falls to 0, clear for at least a quarter of the period', () => {
+  it('peaks at 1 and never fully clears', () => {
     const values = Array.from({ length: 80 }, (_, k) => blurAmount(0.3, k * 0.1, 1));
     expect(Math.max(...values)).toBeCloseTo(1);
-    expect(values.filter((v) => v === 0).length).toBeGreaterThanOrEqual(20);
-    expect(blurAmount(0.3, 8, 1)).toBe(0);
+    expect(Math.min(...values)).toBeGreaterThan(0);
+  });
+
+  it('at BAC 0.16 stays blurry across the period and peaks well above the minimum', () => {
+    const values = Array.from({ length: 32 }, (_, k) => blurAmount(0.16, k * 0.25, 1));
+    expect(Math.min(...values)).toBeGreaterThan(0);
+    expect(Math.max(...values)).toBeGreaterThanOrEqual(2 * Math.min(...values));
   });
 });
