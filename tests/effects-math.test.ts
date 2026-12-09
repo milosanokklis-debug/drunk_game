@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD, SWAY_ROLL_RAD } from '../src/config/tuning';
+import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD, SPIN_YAW_RAD, SWAY_PITCH_RAD, SWAY_ROLL_RAD } from '../src/config/tuning';
 import { intensityFor } from '../src/core/bac';
 import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinRoll, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
 
@@ -43,6 +43,15 @@ describe('effect math', () => {
       expect(peak(fn, 0.25)).toBeGreaterThanOrEqual(2 * peak(fn, 0.15));
       expect(peak(fn, 0.2001)).toBeCloseTo(peak(fn, 0.2), 1);
       expect(Math.abs(peak(fn, 0.2001) / peak(fn, 0.2) - 1)).toBeLessThan(0.02);
+    });
+  }
+
+  for (const [name, fn, amp] of [['swayPitch', swayPitch, SWAY_PITCH_RAD], ['spinYaw', spinYaw, SPIN_YAW_RAD]] as const) {
+    it(`${name}: ramps steeply from BAC 0.15`, () => {
+      const linearAt = (bac: number) => intensityFor(bac, 1) * amp;
+      expect(peak(fn, 0.15) / linearAt(0.15)).toBeCloseTo(1, 1);
+      expect(peak(fn, 0.2)).toBeGreaterThanOrEqual(1.5 * linearAt(0.2));
+      expect(peak(fn, 0.3)).toBeGreaterThanOrEqual(2.2 * linearAt(0.3));
     });
   }
 

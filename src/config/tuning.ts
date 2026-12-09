@@ -45,8 +45,8 @@ export const SWAY_PITCH_RAD = 0.21;
 export const SWAY_HZ = 0.22;
 export const SPIN_YAW_RAD = 0.52;
 /** Above CRAZY_BAC, pitch and yaw amplitude grows CRAZY_GAIN times faster with BAC (no jump at CRAZY_BAC). */
-export const CRAZY_BAC = 0.2;
-export const CRAZY_GAIN = 3.25;
+export const CRAZY_BAC = 0.15;
+export const CRAZY_GAIN = 3.5;
 export const SPIN_RATE_RAD_S = 0.58;
 /** Extra continuous roll spin on top of the sway; also grows CRAZY_GAIN times faster past CRAZY_BAC. */
 export const SPIN_ROLL_RAD = 0.5;
