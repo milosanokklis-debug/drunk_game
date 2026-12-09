@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRUISE_SPEED_MS, GROUND_SIZE_M, ROAD_MIN_DRIVE_S, ROAD_OFF_MARGIN_M, ROAD_WIDTH_M } from '../src/config/tuning';
-import { createRoad, isOffRoad, roadCenterAt, roadLength } from '../src/world/road';
+import { createRoad, isOffRoad, nearestRoadS, offsetFrom, roadCenterAt, roadLength } from '../src/world/road';
 
 const DEG = Math.PI / 180;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -68,3 +68,19 @@ describe('road guards (review)', () => {
     expect(isOffRoad(NaN, 0)).toBe(true);
   });
 });
+
+describe('nearestRoadS', () => {
+  it('finds s back from a centreline point within 1 m, bends and U-turns included', () => {
+    for (let s = 0; s <= roadLength; s += 7.3) {
+      const p = roadCenterAt(s);
+      expect(Math.abs(nearestRoadS(p.x, p.z) - s)).toBeLessThan(1);
+    }
+    expect(createRoad().nearestS(roadCenterAt(250).x, roadCenterAt(250).z)).toBeCloseTo(250, 0);
+  });
+
+  it('finds s for a point beside the road', () => {
+    const p = offsetFrom(roadCenterAt(120), 2);
+    expect(Math.abs(nearestRoadS(p.x, p.z) - 120)).toBeLessThan(1);
+  });
+});
+
