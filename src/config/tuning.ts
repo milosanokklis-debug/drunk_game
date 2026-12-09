@@ -53,6 +53,14 @@ export const VIGNETTE_MAX_OPACITY = 0.85;
 export const VIGNETTE_DISTANCE_M = 0.1;
 export const VIGNETTE_INNER_M = 0.05;
 export const VIGNETTE_OUTER_M = 0.4;
+/** Blackouts above BLACKOUT_MIN_BAC: the gap and length move from the first value at the min BAC to the second at MAX_BAC_FOR_INTENSITY; length is times the comfort scale and includes the fades. */
+export const BLACKOUT_MIN_BAC = 0.15;
+export const BLACKOUT_GAP_S = [13, 8] as const;
+export const BLACKOUT_GAP_JITTER_S = 2;
+export const BLACKOUT_LENGTH_S = [1.2, 1.9] as const;
+export const BLACKOUT_FADE_S = 0.25;
+export const LENS_PLANE_DISTANCE_M = 0.08;
+export const LENS_PLANE_SIZE_M = 1;
 export const STEER_LAG_TAU_S = 0.7;
 export const STEER_LAG_MIN_TAU_S = 0.025;
 export const STEER_OVERCORRECTION_GAIN = 0.85;

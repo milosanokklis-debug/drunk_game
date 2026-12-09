@@ -1,21 +1,23 @@
 import { Euler, Fog, Quaternion, Vector3, type Group, type Scene } from 'three';
 import { intensityFor, type BacEffects } from '../core/bac';
 import type { Input } from '../core/input';
-import { fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from './math';
+import { blackoutOpacity, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from './math';
 
 export interface BacEffectsParts {
   scene: Scene;
   worldRoot: Group;
   /** Anything with an opacity, e.g. the vignette material. */
   vignette: { opacity: number };
+  blackout: { opacity: number };
   comfortScale: () => number;
 }
 
 const HEAD_EULER = new Euler(0, 0, 0, 'YXZ');
 
-/** Sways, spins and lags worldRoot about the head, tightens fog and fades in the vignette. Never touches the camera. */
-export function createBacEffects({ scene, worldRoot, vignette, comfortScale }: BacEffectsParts): BacEffects {
+/** Sways, spins and lags worldRoot about the head, tightens fog, fades in the vignette and blacks out. Never touches the camera. */
+export function createBacEffects({ scene, worldRoot, vignette, blackout, comfortScale }: BacEffectsParts): BacEffects {
   let level = 0;
+  const blackoutState = createBlackoutState();
   let timeS = 0;
   let laggedYaw = 0;
   let laggedPitch = 0;
@@ -56,6 +58,7 @@ export function createBacEffects({ scene, worldRoot, vignette, comfortScale }: B
         scene.fog.far = far;
       }
       vignette.opacity = vignetteOpacity(i);
+      blackout.opacity = blackoutOpacity(blackoutState, dt, level, comfortScale(), Math.random);
     },
   };
 }

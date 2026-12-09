@@ -34,7 +34,7 @@ import type { GameContext } from './core/context';
 import { parseDeepLink } from './core/deeplink';
 import { createInput } from './core/input';
 import { createBacEffects } from './effects/bacEffects';
-import { addVignette } from './effects/vignette';
+import { addBlackout, addVignette } from './effects/vignette';
 import { PhaseMachine } from './core/phases';
 import { createRunState } from './core/run';
 import './phases';
@@ -86,6 +86,7 @@ const bac = createBacEffects({
   scene,
   worldRoot,
   vignette: addVignette(camera),
+  blackout: addBlackout(camera),
   comfortScale: () => (ctx.run.reducedEffects ? COMFORT_SCALE_REDUCED : COMFORT_SCALE_FULL),
 });
 bac.setLevel(run.targetBac);

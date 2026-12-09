@@ -1,10 +1,16 @@
 import {
+  BLACKOUT_FADE_S,
+  BLACKOUT_GAP_JITTER_S,
+  BLACKOUT_GAP_S,
+  BLACKOUT_LENGTH_S,
+  BLACKOUT_MIN_BAC,
   FOG_FAR_M,
   FOG_FAR_MAX_M,
   FOG_NEAR_M,
   FOG_NEAR_MAX_M,
   HEAD_LAG_MAX_RAD,
   HEAD_LAG_TAU_S,
+  MAX_BAC_FOR_INTENSITY,
   SPIN_RATE_RAD_S,
   SPIN_YAW_RAD,
   SWAY_HZ,
@@ -50,3 +56,40 @@ export function fogRange(intensity: number): { near: number; far: number } {
 export function vignetteOpacity(intensity: number): number {
   return intensity * VIGNETTE_MAX_OPACITY;
 }
+
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+export interface BlackoutState {
+  /** Seconds until the next blackout; null until scheduled. */
+  waitS: number | null;
+  /** Seconds into the current blackout; null when there is none. */
+  inS: number | null;
+}
+
+export function createBlackoutState(): BlackoutState {
+  return { waitS: null, inS: null };
+}
+
+/** Advances the blackout schedule by `dt` and returns the black overlay's opacity (0..1). Below BLACKOUT_MIN_BAC it resets and returns 0. */
+export function blackoutOpacity(state: BlackoutState, dt: number, bac: number, comfort: number, random: () => number): number {
+  if (bac <= BLACKOUT_MIN_BAC) {
+    state.waitS = state.inS = null;
+    return 0;
+  }
+  const k = Math.min(1, (bac - BLACKOUT_MIN_BAC) / (MAX_BAC_FOR_INTENSITY - BLACKOUT_MIN_BAC));
+  if (state.inS === null) {
+    state.waitS ??= lerp(BLACKOUT_GAP_S[0], BLACKOUT_GAP_S[1], k) + random() * BLACKOUT_GAP_JITTER_S;
+    state.waitS -= dt;
+    if (state.waitS > 0) return 0;
+    state.waitS = null;
+    state.inS = 0;
+  }
+  state.inS += dt;
+  const length = lerp(BLACKOUT_LENGTH_S[0], BLACKOUT_LENGTH_S[1], k) * comfort;
+  if (state.inS >= length) {
+    state.inS = null;
+    return 0;
+  }
+  return Math.min(1, state.inS / BLACKOUT_FADE_S, (length - state.inS) / BLACKOUT_FADE_S);
+}
+
