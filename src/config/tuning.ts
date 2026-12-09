@@ -217,6 +217,9 @@ export const ONE_LEG_SWAY_PENALTY_PER_CM = 4;
 export const ONE_LEG_DROP_M = 0.1;
 export const ONE_LEG_DROP_WINDOW_S = 1;
 export const ONE_LEG_DROP_PENALTY = 15;
+/** Head within ONE_LEG_LOOK_DEG of the cop counts as looking at him; looking away the whole test costs ONE_LEG_LOOK_PENALTY points. */
+export const ONE_LEG_LOOK_DEG = 30;
+export const ONE_LEG_LOOK_PENALTY = 40;
 
 /** Finger test: the ball traces a Lissajous curve this far in front of the eyes; within FINGER_ON_TARGET_DEG counts as following. */
 export const FINGER_DURATION_S = 30;

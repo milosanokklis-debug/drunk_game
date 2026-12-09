@@ -4,6 +4,7 @@ import type { GameContext } from '../src/core/context';
 import type { Phase } from '../src/core/phases';
 import { createRunState } from '../src/core/run';
 import { oneLegPhase } from '../src/phases/oneLeg';
+import { enterStop } from '../src/world/stopWorld';
 import { lookAwayActive, stopLookAway } from '../src/services/lookAway';
 
 beforeAll(() => {
@@ -15,9 +16,10 @@ const flush = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 };
 
-function setup() {
+function setup(facing: 'cop' | 'away' = 'cop') {
   const goTo = vi.fn<(phase: Phase) => void>();
   const clear = vi.fn();
+  const message = vi.fn();
   const play = vi.fn((_id: string) => Promise.resolve());
   const ctx = {
     worldRoot: new Group(),
@@ -26,12 +28,16 @@ function setup() {
     voice: { play },
     input: {
       headPose: () => ({ position: new Vector3(0, 1.6, 0), quaternion: new Quaternion() }),
-      headForward: () => new Vector3(0, 0, -1),
+      headForward: () => {
+        const { copPos } = enterStop(ctx);
+        const toCop = new Vector3(copPos.x, copPos.y - 1.6, copPos.z).normalize();
+        return facing === 'cop' ? toCop : toCop.negate();
+      },
     },
-    ui: { show: (_r: Object3D) => {}, message() {}, subtitle() {}, clear },
+    ui: { show: (_r: Object3D) => {}, message, subtitle() {}, clear },
     goTo,
   } as unknown as GameContext;
-  return { ctx, goTo, play, clear };
+  return { ctx, goTo, play, clear, message };
 }
 
 describe('one-leg phase', () => {
@@ -66,6 +72,30 @@ describe('one-leg phase', () => {
     for (let i = 0; i < 20; i++) oneLegPhase.update(0.1, ctx);
     expect(clear).toHaveBeenCalledTimes(1);
     expect(ctx.run.scores['test-one-leg']).toBeUndefined();
+    oneLegPhase.exit(ctx);
+  });
+
+  const runToEnd = async (facing: 'cop' | 'away') => {
+    const { ctx } = setup(facing);
+    oneLegPhase.enter(ctx);
+    await flush();
+    for (let i = 0; i < 301; i++) oneLegPhase.update(0.1, ctx);
+    oneLegPhase.exit(ctx);
+    return ctx.run.scores['test-one-leg']!;
+  };
+
+  it('reports the share of time looking at the cop and scores looking away lower', async () => {
+    const at = await runToEnd('cop');
+    const away = await runToEnd('away');
+    expect(at.detail).toMatch(/looked at cop 100%/);
+    expect(away.detail).toMatch(/looked at cop 0%/);
+    expect(away.value).toBeLessThan(at.value);
+  });
+
+  it('tells the player to look at the cop', () => {
+    const { ctx, message } = setup();
+    oneLegPhase.enter(ctx);
+    expect(message).toHaveBeenCalledWith(expect.stringContaining('look at the cop'));
     oneLegPhase.exit(ctx);
   });
 });

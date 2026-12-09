@@ -47,4 +47,22 @@ describe('oneLegScore', () => {
     expect(oneLegScore(record((t) => 2 * Math.sin(t)), YAW).value).toBe(0);
     expect(oneLegScore([], YAW).value).toBe(0);
   });
+
+  it('keeps the old score and detail without onCop', () => {
+    expect(oneLegScore(record(() => 0), YAW).detail).not.toMatch(/cop/);
+  });
+
+  it('does not penalise looking at the cop and reports 100%', () => {
+    const base = oneLegScore(record(() => 0), YAW);
+    const looked = oneLegScore(record(() => 0).map((s) => ({ ...s, onCop: true })), YAW);
+    expect(looked.value).toBe(base.value);
+    expect(looked.detail).toMatch(/looked at cop 100%/);
+  });
+
+  it('loses 20 points when half the time is looking away', () => {
+    const base = oneLegScore(record(() => 0), YAW);
+    const half = oneLegScore(record(() => 0).map((s, i, all) => ({ ...s, onCop: i < all.length / 2 })), YAW);
+    expect(base.value - half.value).toBe(20);
+    expect(half.detail).toMatch(/looked at cop 50%/);
+  });
 });
