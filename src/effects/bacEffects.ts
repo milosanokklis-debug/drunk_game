@@ -26,6 +26,7 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
   let level = 0;
   let blurEnabled = true;
   let blackoutEnabled = true;
+  let motionEnabled = true;
   const blackoutState = createBlackoutState();
   let timeS = 0;
   let laggedYaw = 0;
@@ -43,14 +44,18 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
     setBlurEnabled(enabled) {
       blurEnabled = enabled;
     },
+    setMotionEnabled(enabled) {
+      motionEnabled = enabled;
+    },
     setBlackoutEnabled(enabled) {
       blackoutEnabled = enabled;
     },
     update(dt, input: Input) {
       const i = intensity();
+      const m = motionEnabled ? i : 0;
       const head = input.headPose();
       HEAD_EULER.setFromQuaternion(head.quaternion);
-      if (i === 0) {
+      if (m === 0) {
         laggedYaw = HEAD_EULER.y;
         laggedPitch = HEAD_EULER.x;
       } else {
@@ -59,9 +64,9 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
         laggedPitch = followAngle(laggedPitch, HEAD_EULER.x, dt);
       }
       euler.set(
-        swayPitch(timeS, i) + headLag(laggedPitch, HEAD_EULER.x, i),
-        spinYaw(timeS, i) + headLag(laggedYaw, HEAD_EULER.y, i),
-        swayRoll(timeS, i) + spinRoll(timeS, i),
+        swayPitch(timeS, m) + headLag(laggedPitch, HEAD_EULER.x, m),
+        spinYaw(timeS, m) + headLag(laggedYaw, HEAD_EULER.y, m),
+        swayRoll(timeS, m) + spinRoll(timeS, m),
       );
       worldRoot.quaternion.copy(rotation.setFromEuler(euler));
       pivot.copy(head.position);

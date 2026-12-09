@@ -155,8 +155,9 @@ renderer.setAnimationLoop((time) => {
   machine.update(dt);
   updateGallery?.(dt);
   tickLookAway(dt, ctx);
-  const effects = effectsEnabledFor(machine.current, isVerdictCutscene());
+  const effects = effectsEnabledFor(machine.current, isVerdictCutscene(), ui.isTextShown());
   bac.setBlurEnabled(effects);
+  bac.setMotionEnabled(effects);
   bac.setBlackoutEnabled(effects);
   bac.update(dt, input);
   ui.update(input);
