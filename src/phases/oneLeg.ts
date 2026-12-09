@@ -1,7 +1,7 @@
 import { Euler } from 'three';
-import { ONE_LEG_DURATION_S, ONE_LEG_MESSAGE_S } from '../config/tuning';
+import { ONE_LEG_DURATION_S, ONE_LEG_LOOK_DEG, ONE_LEG_MESSAGE_S } from '../config/tuning';
 import type { PhaseHandler } from '../core/phases';
-import { startLookAway } from '../services/lookAway';
+import { angleDeg, startLookAway } from '../services/lookAway';
 import { enterStop, faceCop, leaveStop, placeRig } from '../world/stopWorld';
 import { oneLegScore, type PoseSample } from './oneLegLogic';
 
@@ -13,7 +13,7 @@ let finished = false;
 let messageUp = true;
 const euler = new Euler(0, 0, 0, 'YXZ');
 
-/** Stand on one leg for ONE_LEG_DURATION_S after the instruction; the head's sway and drops are scored. */
+/** Stand on one leg for ONE_LEG_DURATION_S after the instruction; the head's sway, drops and looking at the cop are scored. */
 export const oneLegPhase: PhaseHandler = {
   enter(ctx) {
     samples = [];
@@ -25,7 +25,7 @@ export const oneLegPhase: PhaseHandler = {
     placeRig(ctx, stop.copFront);
     faceCop(stop, stop.copFront);
     startLookAway(ctx, stop.copPos);
-    ctx.ui.message('Stand on one leg');
+    ctx.ui.message('Stand on one leg and look at the cop');
     ctx.voice
       .play('cop_one_leg_instr')
       .catch((error: unknown) => console.warn('cop_one_leg_instr failed to play', error))
@@ -41,7 +41,9 @@ export const oneLegPhase: PhaseHandler = {
     }
     const { position, quaternion } = ctx.input.headPose();
     euler.setFromQuaternion(quaternion);
-    samples.push({ t: elapsed, x: position.x, y: position.y, z: position.z, yaw: euler.y, pitch: euler.x });
+    const toCop = { x: stop.copPos.x - position.x, y: stop.copPos.y - position.y, z: stop.copPos.z - position.z };
+    const onCop = angleDeg(ctx.input.headForward(), toCop) <= ONE_LEG_LOOK_DEG;
+    samples.push({ t: elapsed, x: position.x, y: position.y, z: position.z, yaw: euler.y, pitch: euler.x, onCop });
     if (elapsed < ONE_LEG_DURATION_S) return;
     finished = true;
     ctx.run.scores['test-one-leg'] = oneLegScore(samples, stop.copFront.yaw);
