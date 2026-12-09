@@ -33,7 +33,8 @@ describe('real BacEffects (step 3)', () => {
     scene.fog = new Fog('#000', FOG_NEAR_M, FOG_FAR_M);
     const worldRoot = new Group();
     const vignette = { opacity: 0 };
-    const bac = createBacEffects({ scene, worldRoot, vignette, comfortScale: () => comfort });
+    const blackout = { opacity: 0 };
+    const bac = createBacEffects({ scene, worldRoot, vignette, blackout, comfortScale: () => comfort });
     const camera = new PerspectiveCamera();
     camera.position.set(0, 1.2, 0);
     const input = { headPose: () => ({ position: camera.position.clone(), quaternion: camera.quaternion.clone() }) } as Input;
@@ -44,7 +45,7 @@ describe('real BacEffects (step 3)', () => {
         bac.update(0.016, input);
       }
     };
-    return { scene, worldRoot, vignette, bac, camera, run };
+    return { scene, worldRoot, vignette, blackout, bac, camera, run };
   };
   const angle = (g: Group) => 2 * Math.acos(Math.min(1, Math.abs(g.quaternion.w)));
 
@@ -85,4 +86,23 @@ describe('real BacEffects (step 3)', () => {
     run(1);
     expect(camera.position.toArray()).toEqual([0, 1.2, 0]);
   });
+
+  it('blacks out at BAC 0.30 within 16 s, never at BAC 0.12', () => {
+    const drunk = setup();
+    drunk.bac.setLevel(0.3);
+    let max = 0;
+    for (let k = 0; k < 160 && max < 1; k++) {
+      drunk.run(0.1);
+      max = Math.max(max, drunk.blackout.opacity);
+    }
+    expect(max).toBeGreaterThan(0);
+
+    const tipsy = setup();
+    tipsy.bac.setLevel(0.12);
+    for (let k = 0; k < 160; k++) {
+      tipsy.run(0.1);
+      expect(tipsy.blackout.opacity).toBe(0);
+    }
+  });
 });
+

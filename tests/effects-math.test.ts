@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD } from '../src/config/tuning';
 import { intensityFor } from '../src/core/bac';
-import { fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
+import { blackoutOpacity, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
 
 const STEPS = Array.from({ length: 11 }, (_, i) => i / 10);
 const T = 2.3;
@@ -56,3 +56,58 @@ describe('effect math', () => {
     expect(HEAD_LAG_MAX_RAD).toBeGreaterThanOrEqual(0.9);
   });
 });
+
+/** Small seeded generator so the blackout schedule is repeatable. */
+function seeded(seed: number): () => number {
+  return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+/** Runs the blackout schedule for `seconds` at 60 fps; returns each blackout's length (time opacity > 0) and the max opacity. */
+function blackouts(bac: number, comfort: number, seconds = 60) {
+  const state = createBlackoutState();
+  const random = seeded(7);
+  const dt = 1 / 60;
+  const lengths: number[] = [];
+  let current = 0;
+  let max = 0;
+  for (let t = 0; t < seconds; t += dt) {
+    const opacity = blackoutOpacity(state, dt, bac, comfort, random);
+    max = Math.max(max, opacity);
+    if (opacity > 0) current += dt;
+    else if (current > 0) {
+      lengths.push(current);
+      current = 0;
+    }
+  }
+  return { lengths, max };
+}
+
+describe('blackouts', () => {
+  it('never black out at BAC 0.12', () => {
+    expect(blackouts(0.12, 1).max).toBe(0);
+  });
+
+  it('at BAC 0.30 black out fully at least 4 times a minute, each 1-2 s', () => {
+    const { lengths, max } = blackouts(0.3, 1);
+    expect(max).toBe(1);
+    expect(lengths.length).toBeGreaterThanOrEqual(4);
+    for (const length of lengths) {
+      expect(length).toBeGreaterThanOrEqual(1);
+      expect(length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('come less often at BAC 0.16 than at 0.30, between 8 and 15 s apart', () => {
+    const low = blackouts(0.16, 1, 120).lengths.length;
+    expect(low).toBeGreaterThanOrEqual(120 / 15 - 1);
+    expect(low).toBeLessThan(blackouts(0.3, 1, 120).lengths.length);
+  });
+
+  it('are shorter with reduced effects', () => {
+    const full = blackouts(0.3, 1).lengths;
+    const reduced = blackouts(0.3, 0.5).lengths;
+    expect(reduced.length).toBeGreaterThan(0);
+    expect(Math.max(...reduced)).toBeLessThan(Math.min(...full));
+  });
+});
+
