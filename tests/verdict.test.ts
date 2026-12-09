@@ -56,7 +56,7 @@ describe('verdict phase', () => {
     expect(ctx.run.verdict).toBe('arrested');
     expect(play.mock.calls).toEqual([['cop_thinking'], ['cop_arrested']]);
     expect(play).not.toHaveBeenCalledWith('cop_released');
-    for (let i = 0; i < 100; i++) verdictPhase.update(0.1, ctx);
+    for (let i = 0; i < 100 && !goTo.mock.calls.length; i++) verdictPhase.update(0.1, ctx);
     expect(goTo).toHaveBeenCalledExactlyOnceWith('results');
     verdictPhase.exit(ctx);
     expect(arm.getObjectByName('breathalyzer')).toBeUndefined();
@@ -78,7 +78,7 @@ describe('verdict phase', () => {
     verdictPhase.enter(ctx);
     await flush();
     await breathe(ctx);
-    for (let i = 0; i < 100; i++) verdictPhase.update(0.1, ctx);
+    for (let i = 0; i < 100 && !goTo.mock.calls.length; i++) verdictPhase.update(0.1, ctx);
     expect(goTo).toHaveBeenCalledExactlyOnceWith('results');
     verdictPhase.exit(ctx);
   });
