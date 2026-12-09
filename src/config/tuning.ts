@@ -40,14 +40,17 @@ export const FOG_NEAR_M = 10;
 export const FOG_FAR_M = 120;
 export const MAX_FRAME_DT_S = 0.1;
 
-export const SWAY_ROLL_RAD = 0.14;
-export const SWAY_PITCH_RAD = 0.16;
+export const SWAY_ROLL_RAD = 0.18;
+export const SWAY_PITCH_RAD = 0.21;
 export const SWAY_HZ = 0.22;
-export const SPIN_YAW_RAD = 0.4;
+export const SPIN_YAW_RAD = 0.52;
 /** Above CRAZY_BAC, pitch and yaw amplitude grows CRAZY_GAIN times faster with BAC (no jump at CRAZY_BAC). */
 export const CRAZY_BAC = 0.2;
-export const CRAZY_GAIN = 2.5;
-export const SPIN_RATE_RAD_S = 0.45;
+export const CRAZY_GAIN = 3.25;
+export const SPIN_RATE_RAD_S = 0.58;
+/** Extra continuous roll spin on top of the sway; also grows CRAZY_GAIN times faster past CRAZY_BAC. */
+export const SPIN_ROLL_RAD = 0.5;
+export const SPIN_ROLL_RATE_RAD_S = 0.9;
 export const HEAD_LAG_TAU_S = 0.7;
 export const HEAD_LAG_MAX_RAD = 1;
 export const FOG_NEAR_MAX_M = 1.5;
@@ -226,18 +229,8 @@ export const FINGER_PATH_HZ_X = 0.1;
 export const FINGER_PATH_HZ_Y = 0.15;
 export const FINGER_BALL_M = 0.08;
 
-/** Reading test: READING_WORDS random words; 100 points at READING_FULL_S or faster, 0 at READING_ZERO_S or slower, linear between. */
-export const READING_WORDS = 40;
-export const READING_WORDS_PER_LINE = 5;
-export const READING_FULL_S = 10;
-export const READING_ZERO_S = 40;
-export const READING_PANEL_W_M = 0.9;
-export const READING_PANEL_H_M = 1;
-export const READING_DONE_W_M = 0.4;
-export const READING_DONE_H_M = 0.11;
-
-/** Verdict: weighted total of the four scores minus a capped look-away penalty (shown on results); below VERDICT_ARREST_BELOW is arrested. */
-export const VERDICT_WEIGHTS = { drive: 0.2, 'test-one-leg': 0.35, 'test-finger': 0.35, 'test-reading': 0.1 } as const;
+/** Verdict: weighted total of the three scores minus a capped look-away penalty (shown on results); below VERDICT_ARREST_BELOW is arrested. */
+export const VERDICT_WEIGHTS = { drive: 0.2, 'test-one-leg': 0.4, 'test-finger': 0.4 } as const;
 export const VERDICT_ARREST_BELOW = 60;
 /** Breathalyzer: each message holds this long; the reading is the target BAC, and 0.08 or more is arrested. */
 export const BREATHALYZER_HOLD_S = 2.5;
@@ -255,10 +248,6 @@ export const DOOR_SLAM_S = 0.25;
 /** Garbling: share of letters touched at QUESTION_MAX_BAC, and how often labels are re-garbled. */
 export const GARBLE_MAX_RATIO = 0.4;
 export const GARBLE_INTERVAL_S = 0.5;
-
-/** Reading clipboard sway at QUESTION_MAX_BAC. */
-export const READING_SWAY_M = 0.06;
-export const READING_SWAY_HZ = 0.4;
 
 /** Menus draw over the scene; subtitles draw over menus. */
 export const UI_RENDER_ORDER = 10;

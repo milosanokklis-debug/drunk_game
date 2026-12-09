@@ -8,8 +8,7 @@ const NEXT: Record<Phase, Phase> = {
   pullover: 'question',
   question: 'test-one-leg',
   'test-one-leg': 'test-finger',
-  'test-finger': 'test-reading',
-  'test-reading': 'verdict',
+  'test-finger': 'verdict',
   verdict: 'results',
   results: 'menu',
 };
@@ -18,7 +17,7 @@ export function nextPhase(phase: Phase): Phase {
   return NEXT[phase];
 }
 
-const IMPLEMENTED = new Set<Phase>(['menu', 'results', 'drive', 'crashed', 'pullover', 'question', 'test-one-leg', 'test-finger', 'test-reading', 'verdict']);
+const IMPLEMENTED = new Set<Phase>(['menu', 'results', 'drive', 'crashed', 'pullover', 'question', 'test-one-leg', 'test-finger', 'verdict']);
 
 /** Phases without a real implementation yet. */
 export const PLACEHOLDER_PHASES: readonly Phase[] = PHASES.filter(

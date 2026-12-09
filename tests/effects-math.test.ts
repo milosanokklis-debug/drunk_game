@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD } from '../src/config/tuning';
+import { FOG_FAR_M, FOG_NEAR_M, HEAD_LAG_MAX_RAD, SWAY_ROLL_RAD } from '../src/config/tuning';
 import { intensityFor } from '../src/core/bac';
-import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
+import { blackoutOpacity, blurAmount, createBlackoutState, fogRange, followAngle, headLag, spinRoll, spinYaw, swayPitch, swayRoll, vignetteOpacity } from '../src/effects/math';
 
 const STEPS = Array.from({ length: 11 }, (_, i) => i / 10);
 const T = 2.3;
@@ -168,5 +168,23 @@ describe('blurAmount pulse', () => {
     const values = Array.from({ length: 32 }, (_, k) => blurAmount(0.16, k * 0.25, 1));
     expect(Math.min(...values)).toBeGreaterThan(0);
     expect(Math.max(...values)).toBeGreaterThan(1.1 * Math.min(...values));
+  });
+});
+
+describe('spinRoll', () => {
+  const peak = (i: number) => {
+    let p = 0;
+    for (let t = 0; t <= 30; t += 0.01) p = Math.max(p, Math.abs(spinRoll(t, i)));
+    return p;
+  };
+
+  it('is zero when sober and grows with BAC beyond the sway roll', () => {
+    expect(spinRoll(T, 0)).toBe(0);
+    expect(peak(intensityFor(0.3, 1))).toBeGreaterThan(peak(intensityFor(0.1, 1)));
+    expect(peak(intensityFor(0.3, 1))).toBeGreaterThan(SWAY_ROLL_RAD);
+  });
+
+  it('shrinks with the comfort scale', () => {
+    expect(peak(intensityFor(0.3, 0.5))).toBeLessThan(peak(intensityFor(0.3, 1)));
   });
 });

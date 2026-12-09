@@ -8,7 +8,6 @@ export const PHASES = [
   'question',
   'test-one-leg',
   'test-finger',
-  'test-reading',
   'verdict',
   'results',
 ] as const;

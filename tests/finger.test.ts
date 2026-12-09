@@ -45,7 +45,7 @@ describe('finger phase', () => {
     expect(ctx.rig.getObjectByName('finger-ball')).toBeUndefined();
   });
 
-  it('scores after 30 s, plays the done line, moves to reading and keeps the look-away watch on', async () => {
+  it('scores after 30 s, plays the done line, moves to the verdict and keeps the look-away watch on', async () => {
     stopLookAway();
     const { ctx, goTo, play } = setup();
     fingerPhase.enter(ctx);
@@ -59,7 +59,7 @@ describe('finger phase', () => {
     expect(score!.value).toBeLessThanOrEqual(100);
     expect(play).toHaveBeenCalledWith('cop_finger_done');
     await flush();
-    expect(goTo).toHaveBeenCalledExactlyOnceWith('test-reading');
+    expect(goTo).toHaveBeenCalledExactlyOnceWith('verdict');
     expect(lookAwayActive()).toBe(true);
   });
 });

@@ -34,6 +34,7 @@ import type { GameContext } from './core/context';
 import { parseDeepLink } from './core/deeplink';
 import { createInput } from './core/input';
 import { createBacEffects } from './effects/bacEffects';
+import { blurEnabledFor } from './effects/math';
 import { addBlackout, addHaze, addVignette } from './effects/vignette';
 import { PhaseMachine } from './core/phases';
 import { createRunState } from './core/run';
@@ -153,7 +154,7 @@ renderer.setAnimationLoop((time) => {
   machine.update(dt);
   updateGallery?.(dt);
   tickLookAway(dt, ctx);
-  bac.setBlurEnabled(machine.current === 'drive');
+  bac.setBlurEnabled(blurEnabledFor(machine.current));
   bac.setBlackoutEnabled(machine.current !== 'menu');
   bac.update(dt, input);
   ui.update(input);

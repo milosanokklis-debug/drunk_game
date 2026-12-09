@@ -7,7 +7,7 @@ describe('parseDeepLink (step 3)', () => {
   });
 
   it('reaches each sobriety test in desktop mode', () => {
-    for (const phase of ['test-one-leg', 'test-finger', 'test-reading'] as const) {
+    for (const phase of ['test-one-leg', 'test-finger'] as const) {
       expect(parseDeepLink(`?desktop&phase=${phase}`)).toEqual({ phase, desktop: true });
     }
   });

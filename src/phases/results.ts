@@ -8,7 +8,6 @@ const SCORES: Record<'drive' | TestPhase, string> = {
   drive: 'Drive',
   'test-one-leg': 'One-leg stand',
   'test-finger': 'Eye tracking',
-  'test-reading': 'Reading',
 };
 
 const scoreText = (score: Score | undefined) => (score ? `${Math.round(score.value)}/100 (${score.detail})` : '—');

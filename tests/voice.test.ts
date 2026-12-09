@@ -9,10 +9,10 @@ describe('voice (step 4)', () => {
         'cop_pull_over', 'cop_license_intro', 'cop_ask_drinking',
         'player_no_1', 'player_no_2', 'player_no_3', 'player_no_4', 'player_no_5',
         'cop_eyes_over_here', 'cop_one_leg_instr', 'cop_one_leg_done', 'cop_finger_instr',
-        'cop_finger_done', 'cop_reading_instr', 'cop_thinking', 'cop_released', 'cop_arrested',
+        'cop_finger_done', 'cop_thinking', 'cop_released', 'cop_arrested',
       ].sort(),
     );
-    expect(LINE_IDS).toHaveLength(17);
+    expect(LINE_IDS).toHaveLength(16);
     for (const id of LINE_IDS) expect(LINE_TEXT[id].length).toBeGreaterThan(0);
   });
 
