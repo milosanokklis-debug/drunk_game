@@ -25,6 +25,7 @@ const HEAD_EULER = new Euler(0, 0, 0, 'YXZ');
 export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, isPresenting, setBlur, comfortScale }: BacEffectsParts): BacEffects {
   let level = 0;
   let blurEnabled = true;
+  let blackoutEnabled = true;
   const blackoutState = createBlackoutState();
   let timeS = 0;
   let laggedYaw = 0;
@@ -41,6 +42,9 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
     intensity,
     setBlurEnabled(enabled) {
       blurEnabled = enabled;
+    },
+    setBlackoutEnabled(enabled) {
+      blackoutEnabled = enabled;
     },
     update(dt, input: Input) {
       const i = intensity();
@@ -74,7 +78,12 @@ export function createBacEffects({ scene, worldRoot, vignette, blackout, haze, i
         scene.fog.far = far + (HAZE_FOG_FAR_M - far) * closeIn;
       }
       vignette.opacity = vignetteOpacity(i);
-      blackout.opacity = blackoutOpacity(blackoutState, dt, level, comfortScale(), Math.random);
+      if (blackoutEnabled) {
+        blackout.opacity = blackoutOpacity(blackoutState, dt, level, comfortScale(), Math.random);
+      } else {
+        blackoutState.waitS = blackoutState.inS = null;
+        blackout.opacity = 0;
+      }
     },
   };
 }
