@@ -23,6 +23,15 @@ const followRoad: Steer = (_t, rig) => {
   return Math.max(-1, Math.min(1, -2 * wrap(want - rig.rotation.y)));
 };
 
+/** Steers toward `lane(t)` 8 m ahead: tight enough to stay in its lane through the U-turns. */
+const laneDriver =
+  (lane: (t: number) => number): Steer =>
+  (t, rig) => {
+    const { x, z } = rig.position;
+    const aim = offsetFrom(roadCenterAt(nearestRoadS(x, z) + 8), lane(t));
+    return Math.max(-1, Math.min(1, -2 * wrap(Math.atan2(-(aim.x - x), -(aim.z - z)) - rig.rotation.y)));
+  };
+
 function setup(steer: Steer = followRoad, brake: (t: number) => number = () => 0, targetBac = 0) {
   let t = 0;
   let rig: Group;
@@ -91,6 +100,18 @@ describe('drive phase', () => {
     expect(t).toBeLessThanOrEqual(DRIVE_MAX_S + DT);
     expect(ctx.run.crashed).toBe(false);
     expect(ctx.run.scores.drive?.value).toBeGreaterThanOrEqual(90);
+  });
+
+  it('a lane-following drive has 0 centre-line crossings and scores 100', () => {
+    const { ctx, runUntil } = setup(laneDriver(() => DRIVE_LANE_M));
+    runUntil(DRIVE_MAX_S + 1);
+    expect(ctx.run.scores.drive).toEqual({ value: 100, detail: expect.stringContaining('0 centre-line crossings') });
+  });
+
+  it('a car steered across the centreline once ends with 1 centre-line crossing', () => {
+    const { ctx, runUntil } = setup(laneDriver((t) => (t > 3 && t < 5 ? -DRIVE_LANE_M : DRIVE_LANE_M)));
+    runUntil(DRIVE_MAX_S + 1);
+    expect(ctx.run.scores.drive).toEqual({ value: 90, detail: expect.stringContaining('1 centre-line crossing,') });
   });
 
   it('goes to pullover before 35 s when braking to a stop after the cop', () => {
