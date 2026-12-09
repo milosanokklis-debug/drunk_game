@@ -15,12 +15,12 @@ type Steer = (t: number, rig: Group) => number;
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** A sober driver: aims at the lane 10 m ahead. Positive steer turns right (heading falls). */
+/** A simple driver aiming at the lane 20 m ahead; it gets through up to about BAC 0.12. Positive steer turns right (heading falls). */
 const followRoad: Steer = (_t, rig) => {
   const { x, z } = rig.position;
-  const aim = offsetFrom(roadCenterAt(nearestRoadS(x, z) + 10), DRIVE_LANE_M);
+  const aim = offsetFrom(roadCenterAt(nearestRoadS(x, z) + 20), DRIVE_LANE_M);
   const want = Math.atan2(-(aim.x - x), -(aim.z - z));
-  return Math.max(-1, Math.min(1, -3 * wrap(want - rig.rotation.y)));
+  return Math.max(-1, Math.min(1, -2 * wrap(want - rig.rotation.y)));
 };
 
 function setup(steer: Steer = followRoad, brake: (t: number) => number = () => 0, targetBac = 0) {
@@ -144,18 +144,17 @@ describe('free steering', () => {
     expect(Math.abs(wrap(ctx.rig.rotation.y - roadCenterAt(0).heading))).toBeGreaterThan(0.05);
   });
 
-  it('at BAC 0.30 the brake after the cop acts late', () => {
+  it('drunk, the brake after the cop acts late', () => {
     const brakeAt = DRIVE_COP_S + 1;
-    const sober = setup(followRoad, (t) => (t > brakeAt ? 1 : 0));
-    const drunk = setup(followRoad, (t) => (t > brakeAt ? 1 : 0), 0.3);
-    sober.runUntil(brakeAt + 0.3);
-    const soberPos = sober.ctx.rig.position.clone();
-    sober.runUntil(brakeAt + 0.4);
-    const soberStep = sober.ctx.rig.position.distanceTo(soberPos);
-    drunk.runUntil(brakeAt + 0.3);
-    const drunkPos = drunk.ctx.rig.position.clone();
-    drunk.runUntil(brakeAt + 0.4);
-    expect(drunk.ctx.rig.position.distanceTo(drunkPos)).toBeGreaterThan(soberStep + 0.05);
+    const travelled = (targetBac: number) => {
+      const { ctx, goTo, runUntil } = setup(followRoad, (t) => (t > brakeAt ? 1 : 0), targetBac);
+      runUntil(brakeAt);
+      const from = ctx.rig.position.clone();
+      runUntil(brakeAt + 0.24);
+      expect(goTo).not.toHaveBeenCalled();
+      return ctx.rig.position.distanceTo(from);
+    };
+    expect(travelled(0.12)).toBeGreaterThan(travelled(0) + 0.08);
   });
 });
 
@@ -172,7 +171,7 @@ describe('drive crash', () => {
 
 describe('drive tree crash', () => {
   it('a tree hit crashes before the car is far off the road', () => {
-    const { ctx, goTo, runUntil } = setup((t) => (t < 0.4 ? 1 : 0));
+    const { ctx, goTo, runUntil } = setup((t) => (t < 0.15 ? 1 : 0));
     runUntil(DRIVE_COP_S);
     expect(goTo).toHaveBeenCalledExactlyOnceWith('crashed');
     expect(distanceToRoad(ctx.rig.position.x, ctx.rig.position.z)).toBeLessThan(DRIVE_CRASH_OFF_ROAD_M - 1);
